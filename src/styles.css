@@ -3,45 +3,43 @@
    Every text/background token pair is contrast-checked in
    tests/unit/contrast.test.mjs — run it after changing a colour. */
 
-/* One theme for now: the light palette was removed on 2026-09-16 because the
-   background photograph only works on a dark ground. Restoring it means adding
-   a light palette back here and a prefers-color-scheme block, plus its figures
-   in tests/unit/contrast.test.mjs. */
+/* Light theme on a crisp white ground, using MUSA's brand green #12695A.
+   Every text/background token pair is contrast-checked in
+   tests/unit/contrast.test.mjs — run it after changing a colour. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --accent: #6FCDB8;
-  --accent-ink: #0B1512;
-  --accent-soft: #173029;
-  --ink: #E6EEEA;
-  --muted: #A3B3AB;
-  --bg: #111916;
-  --surface: #1A2420;
-  --line: #2E3B35;
-  --control-border: #7D8C85;
-  --focus: #8FDCCB;
-  --header-bg: #0F2A24;
-  --header-ink: #E6EEEA;
-  --header-glass: rgb(15 42 36 / 92%);
-  --warn-bg: #33270C;
-  --warn-ink: #F6D58E;
-  --warn-line: #8E6A1F;
-  /* Halal status markers, as a dot plus a word: green certified, yellow section only,
+  --accent: #12695A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E6F4F0;
+  --ink: #0F172A;
+  --muted: #475569;
+  --bg: #FFFFFF;
+  --surface: #F4F7F6;
+  --line: #E2E8F0;
+  --control-border: #64748B;
+  --focus: #12695A;
+  --header-bg: #FFFFFF;
+  --header-ink: #0F172A;
+  --header-glass: rgb(255 255 255 / 92%);
+  --warn-bg: #FEF3C7;
+  --warn-ink: #78350F;
+  --warn-line: #D97706;
+  /* Halal status markers, as a pill + icon + word: green certified, yellow section only,
      red check packaging, grey community-known. */
-  --status-green: #86E0A0;
-  --status-yellow: #F5CF5B;
-  --status-red: #FF9A8C;
-  --status-grey: #C9D2CE;
+  --status-green: #147D4B;
+  --status-yellow: #9A5B00;
+  --status-red: #C6362E;
+  --status-grey: #475569;
   /* Washroom types, each its own colour, always with its word. */
-  --wash-male: #8FBCFF;
-  --wash-female: #F5A8CC;
-  --wash-accessible: #7FD6C4;
-  --glass-fill: rgb(230 238 234 / 0.09);
-  --glass-border: rgb(255 255 255 / 0.14);
-  --glass-sheen: rgb(255 255 255 / 0.38);
-  --glass-underglow: rgb(255 255 255 / 0.06);
-  --glass-shadow: 0 6px 18px rgb(0 0 0 / 0.38);
-  --scrim: rgb(17 25 22 / 0.78);
+  --wash-male: #0369A1;
+  --wash-female: #BE123C;
+  --wash-accessible: #047857;
+  --glass-fill: #F8FAFC;
+  --glass-border: rgb(15 23 42 / 0.10);
+  --glass-sheen: rgb(255 255 255 / 0.90);
+  --glass-underglow: rgb(15 23 42 / 0.03);
+  --glass-shadow: 0 4px 16px rgb(15 23 42 / 0.07);
   --radius-card: 16px;
   --radius-control: 12px;
   --gutter: 1rem;
@@ -150,6 +148,7 @@ input {
   top: 0;
   z-index: 2;
   padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--line);
   background: var(--header-bg);
   color: var(--header-ink);
 }
@@ -166,54 +165,46 @@ input {
 
 .appbar-inner {
   position: relative;
-}
-
-.appbar-raised {
-  box-shadow: 0 2px 10px rgb(11 21 18 / 0.28);
-}
-
-.appbar-inner {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
   max-width: 40rem;
   min-height: var(--appbar-height);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: 3.5rem;
 }
 
 .appbar :focus-visible {
   outline-color: var(--header-ink);
 }
 
-/* A 48px tap area around a smaller tinted button, so Back reads as a control and
-   not as part of the title. The chevron is drawn, so it centres on the word. */
+/* Centered Studio Header (Option 1): crisp circular white Back button inside a 48px tap target. */
 .back-button {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
+  position: absolute;
+  left: calc(var(--gutter) - 0.375rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
   min-width: 48px;
   min-height: 48px;
-  margin-left: -0.25rem;
-  padding: 0 0.25rem;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 700;
+  color: #0F172A;
   cursor: pointer;
 }
 
 .back-face {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
   height: 2.25rem;
-  padding: 0 0.75rem 0 0.5rem;
-  border: 1px solid rgb(111 205 184 / 0.35);
-  border-radius: var(--radius-control);
-  background: var(--accent-soft);
-  line-height: 1;
+  border: 1px solid rgb(15 23 42 / 0.10);
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.08);
+  transition: background-color 140ms ease, transform 140ms ease;
 }
 
 .back-icon {
@@ -222,38 +213,22 @@ input {
 }
 
 .back-button:active .back-face {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: #F1F5F9;
+  transform: scale(0.93);
 }
 
 .appbar-title {
   padding-block: 0.5rem;
-  font-size: 1.125rem;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.25;
+  text-align: center;
 }
 
 .appbar-title:focus {
   outline: none;
-}
-
-/* Background photograph by Muhsin ck, from Unsplash (photo 8BcNsqDJy2I), used
-   under the Unsplash Licence. The scrim over it is set so that text keeps its
-   WCAG AA contrast even over the photo's brightest and darkest areas; the
-   figures are checked in tests/unit/contrast.test.mjs. */
-/* Sized to the large viewport (lvh), which does not change as a phone's toolbar
-   shows and hides while scrolling; inset: 0 did, making the photo slide. */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  z-index: -1;
-  transform: translateZ(0);
-  background: linear-gradient(var(--scrim), var(--scrim)), url("background.jpg") center / cover no-repeat;
-  pointer-events: none;
 }
 
 main {
@@ -267,36 +242,78 @@ main {
 
 /* ——— Home ——— */
 
-.home-subtitle {
-  color: var(--ink);
+.view-home {
+  padding-bottom: 7.5rem;
 }
 
 .search {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  padding: 3.5rem var(--gutter) calc(1rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0) 0%,
+    rgb(255 255 255 / 0.72) 34%,
+    rgb(255 255 255 / 0.96) 62%,
+    #FFFFFF 100%
+  );
+  pointer-events: none;
+}
+
+.search-dock {
   display: grid;
-  gap: 0.375rem;
-}
-
-.search-label {
-  font-weight: 700;
-}
-
-.search-row {
-  display: flex;
   gap: 0.5rem;
+  width: 100%;
+  max-width: calc(40rem - var(--gutter) * 2);
+  margin-inline: auto;
+}
+
+.search-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 58px;
+  padding: 5px 5px 5px 1.125rem;
+  border: 1px solid rgb(15 23 42 / 0.06);
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow:
+    0 12px 30px rgb(15 23 42 / 0.14),
+    0 2px 6px rgb(15 23 42 / 0.06);
+  pointer-events: auto;
+}
+
+.search-pill:focus-within {
+  border-color: rgb(14 134 245 / 0.45);
+  box-shadow:
+    0 0 0 3px rgb(14 134 245 / 0.14),
+    0 14px 32px rgb(15 23 42 / 0.16);
+}
+
+.search-wand-icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  color: #64748B;
 }
 
 .search-input {
   flex: 1;
   min-width: 0;
   min-height: 48px;
-  padding: 0.5rem 1.125rem;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-control);
-  background: var(--glass-fill);
-  box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+  padding: 0.25rem 0.25rem;
+  border: 0;
+  background: transparent;
   color: var(--ink);
   font-size: 1rem;
   appearance: none;
+}
+
+.search-input:focus-visible {
+  outline: none;
 }
 
 .search-input::placeholder {
@@ -309,21 +326,55 @@ main {
 }
 
 .clear-button {
+  flex: none;
   min-width: 48px;
   min-height: 48px;
-  padding-inline: 1.125rem;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-control);
-  background: var(--glass-fill);
-  box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: #F1F5F9;
   color: var(--ink);
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
 
+.search-submit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2196F3 0%, #0E86F5 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgb(14 134 245 / 0.36);
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.search-submit:active {
+  transform: scale(0.94);
+}
+
+.search-submit-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .result-count {
+  justify-self: center;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.08);
+  pointer-events: auto;
 }
 
 .result-count:empty {
@@ -332,25 +383,84 @@ main {
 
 .menu {
   display: grid;
-  gap: 0.625rem;
+  gap: 2.25rem;
+  padding-top: 1.25rem;
+  padding-bottom: 0.75rem;
 }
 
 .menu-link {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(7.25rem, 43%) minmax(0, 1fr);
   align-items: center;
-  gap: 0.125rem 0.875rem;
-  min-height: 76px;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  background: var(--glass-fill);
-  box-shadow: inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 var(--glass-underglow), var(--glass-shadow);
-  color: var(--ink);
+  gap: 0.75rem;
+  min-height: 9.75rem;
+  padding: 1.25rem 1.25rem 1.25rem 0.75rem;
+  border-radius: 26px;
   text-decoration: none;
+  overflow: visible;
+  isolation: isolate;
 }
 
-/* The icon sits on its own tinted tile, like an app icon. */
+.menu-card-light {
+  border: 1px solid rgb(15 23 42 / 0.08);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.96),
+    inset 0 -4px 10px rgb(15 23 42 / 0.05),
+    0 14px 34px rgb(15 23 42 / 0.12),
+    0 2px 6px rgb(15 23 42 / 0.05);
+  color: #0B0E11;
+}
+
+.menu-card-blue {
+  background: linear-gradient(135deg, #1E3AC8 0%, #3757C8 46%, #6894B8 100%);
+  box-shadow:
+    inset 0 2px 5px rgb(255 255 255 / 0.34),
+    inset 0 -4px 10px rgb(12 24 72 / 0.28),
+    0 16px 34px rgb(30 58 200 / 0.24),
+    0 2px 8px rgb(15 23 42 / 0.08);
+  color: #FFFFFF;
+}
+
+/* Left visual column: the 3D illustration floats slightly past the card edges. */
+.menu-art-slot {
+  position: relative;
+  align-self: stretch;
+  pointer-events: none;
+}
+
+.menu-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 118%;
+  max-width: 13.5rem;
+  height: auto;
+  transform: translate(-52%, -50%);
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.24));
+  pointer-events: none;
+}
+
+.menu-art-prayer {
+  width: 132%;
+  max-width: 15.5rem;
+  transform: translate(-50%, -51%);
+}
+
+.menu-art-washrooms {
+  width: 114%;
+  max-width: 12.75rem;
+  transform: translate(-54%, -49%);
+}
+
+.menu-art-food {
+  width: 118%;
+  max-width: 14rem;
+  transform: translate(-48%, -56%);
+}
+
+/* Fallback icon tile for any future section without custom 3D artwork. */
 .menu-tile {
   display: grid;
   place-items: center;
@@ -368,19 +478,96 @@ main {
   height: 1.75rem;
 }
 
-.menu-link::after {
-  content: "›";
-  content: "›" / "";
-  grid-column: 3;
-  color: var(--muted);
-  font-size: 1.75rem;
-  line-height: 1;
+.menu-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-width: 0;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", "URW Gothic", system-ui, -apple-system, sans-serif;
+  text-align: right;
 }
 
 .menu-title {
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: clamp(1.1875rem, 4.9vw, 1.6875rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.menu-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+.menu-card-light .menu-cta-label {
+  color: #334155;
+}
+
+.menu-card-blue .menu-cta-label {
+  color: rgb(255 255 255 / 0.88);
+}
+
+.menu-cta-circle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #0B0E11;
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.14),
+    0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+.menu-cta-arrow {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (max-width: 379px) {
+  .menu {
+    gap: 1.875rem;
+  }
+
+  .menu-link {
+    grid-template-columns: minmax(6.25rem, 42%) minmax(0, 1fr);
+    min-height: 8.75rem;
+    padding: 1rem 1rem 1rem 0.5rem;
+    border-radius: 22px;
+  }
+
+  .menu-cta-circle {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+}
+
+@media (min-width: 34rem) {
+  .menu {
+    gap: 3.25rem;
+    padding-top: 2rem;
+  }
+
+  .menu-link {
+    min-height: 11.75rem;
+    padding: 1.625rem 1.75rem 1.625rem 1rem;
+    border-radius: 30px;
+  }
+
+  .menu-cta-circle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* ——— Groups inside a screen ——— */
@@ -403,18 +590,19 @@ main {
 /* A card that opens a group's page, or a link when the group is only a link. */
 .group-links {
   display: grid;
-  gap: 0.625rem;
+  gap: 0.875rem;
 }
 
-/* A card that goes straight to an outside list: the green box of the app cards. */
+/* A card that goes straight to an outside list (e.g. IUHK): crisp elevated white card. */
 .group-link.group-link-out {
   grid-template-columns: minmax(0, 1fr);
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border: 1px solid rgb(15 23 42 / 0.08);
+  background: #FFFFFF;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
 }
 
 .group-link.group-link-out .group-title {
-  color: var(--ink);
+  color: #0F172A;
 }
 
 .info-photo {
@@ -432,16 +620,29 @@ main {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   align-content: center;
-  column-gap: 0.875rem;
+  column-gap: 1rem;
   row-gap: 0.25rem;
-  min-height: 64px;
-  padding: 0.875rem 2.75rem 0.875rem 1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  background: var(--glass-fill);
-  box-shadow: inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 var(--glass-underglow), var(--glass-shadow);
+  min-height: 76px;
+  padding: 0.75rem 2.75rem 0.75rem 0.875rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.07), 0 1px 3px rgb(15 23 42 / 0.04);
   color: var(--ink);
   text-decoration: none;
+}
+
+.group-link .group-title {
+  color: #0F172A;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.group-art {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
 }
 
 .group-link::after {
@@ -773,6 +974,286 @@ main {
   height: 1.25rem;
 }
 
+/* ——— Interactive 3D Washrooms Explorer (full-bleed on white page) ——— */
+
+.w3d-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% + var(--gutter) * 2);
+  margin-top: -0.5rem;
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: hidden;
+  background: transparent;
+  color: #0F172A;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w3d-toolbar {
+  display: flex;
+  justify-content: center;
+  padding: 0.375rem var(--gutter) 0.25rem;
+  background: transparent;
+}
+
+.w3d-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count, 2), minmax(0, 1fr));
+  width: 100%;
+  max-width: 13.5rem;
+  padding: 3px;
+  border: 1px solid rgb(15 23 42 / 0.06);
+  border-radius: 999px;
+  background: #F1F5F9;
+}
+
+.w3d-seg-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(100% / var(--seg-count, 2) - 3px);
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.w3d-seg-btn {
+  position: relative;
+  z-index: 1;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748B;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.w3d-seg-btn.active {
+  color: #0F172A;
+}
+
+.w3d-stage {
+  position: relative;
+  height: clamp(30rem, calc(100dvh - var(--appbar-height) - 6.5rem), 42rem);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.w3d-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.w3d-canvas:active {
+  cursor: grabbing;
+}
+
+.w3d-tether-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.w3d-floating-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 26;
+  width: max-content;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 0.96);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: 0 14px 34px -10px rgb(15 23 42 / 0.14), 0 2px 8px rgb(15 23 42 / 0.05);
+  pointer-events: none;
+  will-change: transform;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .w3d-floating-card {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+}
+
+.w3d-card-floor {
+  margin-bottom: 9px;
+  color: #0F172A;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.w3d-card-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.w3d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.w3d-pill-male {
+  border: 1px solid rgb(56 189 248 / 0.34);
+  background: linear-gradient(135deg, rgb(186 230 253 / 0.78) 0%, rgb(125 211 252 / 0.24) 100%);
+  color: #0369A1;
+  box-shadow: 0 4px 12px -3px rgb(14 165 233 / 0.22);
+}
+
+.w3d-pill-female {
+  border: 1px solid rgb(251 113 133 / 0.34);
+  background: linear-gradient(135deg, rgb(254 205 211 / 0.8) 0%, rgb(253 164 175 / 0.24) 100%);
+  color: #BE123C;
+  box-shadow: 0 4px 12px -3px rgb(244 63 94 / 0.22);
+}
+
+.w3d-pill-accessible {
+  border: 1px solid rgb(52 211 153 / 0.38);
+  background: linear-gradient(135deg, rgb(167 243 208 / 0.8) 0%, rgb(110 231 183 / 0.24) 100%);
+  color: #047857;
+  box-shadow: 0 4px 12px -3px rgb(16 185 129 / 0.22);
+}
+
+@keyframes w3dCardPop {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .w3d-card-pop {
+    animation: w3dCardPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+.w3d-dial-zone {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 30;
+  width: 112px;
+  height: 480px;
+  overflow: hidden;
+  transform: translateY(-50%);
+  cursor: grab;
+  touch-action: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 14%, #000000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 14%, #000000 86%, transparent 100%);
+}
+
+.w3d-dial-zone:active {
+  cursor: grabbing;
+}
+
+.w3d-dial-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.w3d-wheel-pointer {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 36;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 2px 6px rgb(15 23 42 / 0.18));
+  pointer-events: none;
+}
+
+.w3d-dir-chev {
+  color: #94A3B8;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.w3d-dir-up.lit {
+  color: #0EA5E9;
+  transform: translateY(-2px) scale(1.25);
+}
+
+.w3d-dir-down.lit {
+  color: #0EA5E9;
+  transform: translateY(2px) scale(1.25);
+}
+
+.w3d-dial-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  will-change: transform, opacity;
+}
+
+.w3d-dial-node-label {
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #64748B;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.w3d-dial-node.active .w3d-dial-node-label {
+  border-color: #0F172A;
+  background: #0F172A;
+  color: #FFFFFF;
+  font-weight: 900;
+  box-shadow: 0 6px 16px -4px rgb(15 23 42 / 0.28);
+}
+
 .prayers {
   display: grid;
   gap: 0.375rem;
@@ -857,44 +1338,730 @@ main {
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  color: var(--status-grey);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  line-height: 1.3;
+  gap: 0.4375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.4375rem;
+  border-radius: 999px;
+  background: #2C3934;
+  color: #E6EEEA;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
-.status::before {
-  content: "";
+.status-icon {
   flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: currentColor;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .status-certified {
-  color: var(--status-green);
+  background: #147D4B;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgb(20 125 75 / 0.35);
 }
 
 .status-certified-section {
-  color: var(--status-yellow);
+  background: #E8A825;
+  color: #1A1200;
+  box-shadow: 0 3px 10px rgb(232 168 37 / 0.28);
 }
 
 .status-check-packaging {
-  color: var(--status-red);
+  background: #C6362E;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgb(198 54 46 / 0.32);
 }
 
-/* Hollow: community-known, nothing certified. */
-.status-unverified::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px currentColor;
+/* Hollow ring: community-known, nothing certified. */
+.status-unverified {
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(32 45 40 / 0.88);
+  color: #E6EEEA;
 }
 
-/* Dashed, so "not recorded" never reads as the same thing as "community-known". */
-.status-none::before {
+/* Dashed ring, so "not recorded" never reads as the same thing as "community-known". */
+.status-none {
+  border: 1px dashed #C9D2CE;
   background: transparent;
-  border: 2px dashed currentColor;
+  color: #C9D2CE;
+}
+
+/* ——— Restaurant & food outlet showcase cards ——— */
+
+.row-food {
+  padding: 6px;
+  border: 0;
+  border-radius: 26px;
+  background: #FFFFFF;
+  box-shadow: 0 14px 34px rgb(15 23 42 / 0.14), 0 0 0 1px rgb(15 23 42 / 0.07);
+}
+
+.row-food > .row-head {
+  gap: 0.375rem;
+  min-height: 8.5rem;
+  padding: 1.25rem 1.25rem 1.25rem 1.25rem;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 12% 15%, rgb(38 122 92 / 0.42), transparent 58%),
+    linear-gradient(135deg, #0D3529 0%, #144B3A 52%, #0E2B23 100%);
+  color: #FFFFFF;
+}
+
+.row-food[data-entry-id="halal-by-the-forest"] > .row-head {
+  --venue-photo: url("venue-photos/halal-by-the-forest.webp");
+}
+
+.row-food[data-entry-id="the-forest-va-student-canteen"] > .row-head {
+  --venue-photo: url("venue-photos/the-forest-va-student-canteen.webp");
+}
+
+.row-food[data-entry-id="campus-vending-machine"] > .row-head {
+  --venue-photo: url("venue-photos/campus-vending-machine.webp");
+}
+
+.row-food[data-entry-id="pacific-coffee"] > .row-head {
+  --venue-photo: url("venue-photos/pacific-coffee.webp");
+}
+
+.row-food[data-entry-id="7-eleven"] > .row-head {
+  --venue-photo: url("venue-photos/7-eleven.webp");
+}
+
+.row-food[data-entry-id="halal-by-the-forest"] > .row-head,
+.row-food[data-entry-id="the-forest-va-student-canteen"] > .row-head,
+.row-food[data-entry-id="campus-vending-machine"] > .row-head,
+.row-food[data-entry-id="pacific-coffee"] > .row-head,
+.row-food[data-entry-id="7-eleven"] > .row-head {
+  background-image:
+    linear-gradient(100deg, rgb(9 44 33 / 0.94) 0%, rgb(13 55 42 / 0.80) 44%, rgb(13 55 42 / 0.34) 76%, rgb(13 55 42 / 0.14) 100%),
+    var(--venue-photo);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.row-food[open] > .row-head {
+  border-radius: 20px 20px 0 0;
+}
+
+/* Top-right white inverted-corner notch replaces the generic grey chevron. */
+.row-food > .row-head::after {
+  content: none;
+}
+
+.row-notch {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem 0.4375rem 0.875rem;
+  border-top-right-radius: 19px;
+  border-bottom-left-radius: 18px;
+  background: #FFFFFF;
+  color: #0E3429;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Smooth concave fillets where the white notch meets the white outer frame. */
+.row-notch::before,
+.row-notch::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.row-notch::before {
+  top: 0;
+  left: -16px;
+  background: radial-gradient(circle at 0 100%, transparent 16px, #FFFFFF 16.5px);
+}
+
+.row-notch::after {
+  right: 0;
+  bottom: -16px;
+  background: radial-gradient(circle at 0 100%, transparent 16px, #FFFFFF 16.5px);
+}
+
+.notch-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #23B26D;
+}
+
+.notch-chevron {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  transition: transform 160ms ease;
+}
+
+.row-food[open] .notch-chevron {
+  transform: rotate(180deg);
+}
+
+.row-food:not(.row-flat) .row-title {
+  padding-right: 5.5rem;
+}
+
+.row-food .row-name {
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.32);
+}
+
+.row-food .row-summary {
+  margin-top: 0;
+  color: #E2EFEA;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.row-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.375rem;
+}
+
+.row-food .row-chips {
+  margin-top: 0.25rem;
+}
+
+.row-food .chip {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.14);
+  color: #FFFFFF;
+}
+
+.row-food > .row-body {
+  border-top: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 0 0 20px 20px;
+  background: #F8FAFC;
+  color: var(--ink);
+}
+
+.row-food .row-head:hover,
+.row-food:not(.row-flat) .row-head:active {
+  filter: brightness(1.04);
+}
+
+.photo-credits {
+  margin-top: 0.875rem;
+  padding-inline: 0.375rem;
+  color: var(--muted);
+  opacity: 0.58;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ——— Prayer Facilities Emerald Cards (exact Option 1 match) ——— */
+
+.row-prayer,
+.row-card-prayer,
+.info-card.info-card-prayer {
+  padding: 5px;
+  border: 0;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 26px rgb(15 23 42 / 0.12), 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+
+/* Single continuous emerald gradient surface inside the white frame — zero split seam. */
+.prayer-card-surface,
+.info-prayer-surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  background: linear-gradient(108deg, #0A2C22 0%, #0F4032 58%, #165C48 100%);
+  color: #FFFFFF;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+}
+
+.row-card-prayer > .prayer-card-surface > .row-prayer {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.row-card-prayer > .prayer-card-surface > .row-prayer > .row-head {
+  padding: 1rem 1rem 0.625rem;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.row-card-prayer > .prayer-card-surface > .row-prayer > .row-head > .prayer-arch {
+  display: none;
+}
+
+.row-prayer > .row-head {
+  gap: 0.4375rem;
+  min-height: 6.5rem;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 17px;
+  background: linear-gradient(108deg, #0A2C22 0%, #0F4032 58%, #165C48 100%);
+  color: #FFFFFF;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+}
+
+.row-prayer[open] > .row-head {
+  border-radius: 17px 17px 0 0;
+}
+
+.row-prayer > .row-head::after {
+  display: none;
+}
+
+.row-prayer .row-title {
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prayer-arch {
+  position: absolute;
+  right: -10px;
+  bottom: -16px;
+  width: 6.75rem;
+  height: 7.5rem;
+  color: #FFFFFF;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.row-prayer .row-name {
+  color: #FFFFFF;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.row-prayer .row-summary {
+  margin-top: 0;
+  color: rgb(209 250 229 / 0.8);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.row-prayer .prayers {
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.row-prayer .prayer-list {
+  gap: 0.375rem;
+}
+
+.row-prayer .prayer {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.15);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.row-prayer .prayer::before {
+  display: none;
+}
+
+.row-prayer .jummah {
+  flex: none;
+  width: fit-content;
+  padding: 0.25rem 0.65rem;
+  border-left: 0;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.row-prayer .jummah-yes {
+  background: #FBBF24;
+  color: #451A03;
+}
+
+.row-prayer .jummah-no {
+  background: rgb(255 255 255 / 0.15);
+  color: #D1FAE5;
+  font-weight: 600;
+}
+
+.row-prayer > .row-body {
+  border-top: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 0 0 17px 17px;
+  background: #F8FAFC;
+  color: var(--ink);
+}
+
+.row-card-prayer .row-prayer[open] > .row-body {
+  border-radius: 0;
+}
+
+.row-card-prayer .row-link {
+  position: relative;
+  z-index: 1;
+  padding: 0.25rem 1rem 1rem;
+  background: transparent;
+}
+
+.entry-link.entry-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  width: fit-content;
+  min-height: 34px;
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #052E16;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.16);
+  text-decoration: none;
+}
+
+.entry-link.entry-link-pill .link-text {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.entry-link.entry-link-pill.entry-link-pill-light {
+  flex: none;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  background: #F1F5F9;
+  color: #0F172A;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.entry-link.entry-link-pill.entry-link-pill-light:active {
+  background: #E2E8F0;
+}
+
+/* ——— Option 2 Crisp White Cards (Supermarkets, Home Kitchens, Delivery) ——— */
+
+.row-shop {
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 22px rgb(15 23 42 / 0.07);
+  color: #0F172A;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+}
+
+.row-shop > .row-head {
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 19px;
+}
+
+.row-shop:not(.row-flat) > .row-head {
+  padding-right: 2.5rem;
+}
+
+.shop-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6875rem;
+  min-width: 0;
+}
+
+.shop-logo {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 11px;
+  background: #F8FAFC;
+  object-fit: cover;
+}
+
+.shop-logo-blank {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.shop-logo-blank .menu-icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.shop-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.row-shop .row-name {
+  color: #0F172A;
+  font-size: 0.96875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.row-shop .row-summary {
+  margin-top: 0;
+  color: #64748B;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.row-shop > .row-body {
+  padding: 0.75rem 0.875rem 0.875rem;
+  border-top: 1px solid rgb(15 23 42 / 0.07);
+  border-radius: 0 0 19px 19px;
+  background: #F8FAFC;
+}
+
+.row-shop .branch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+}
+
+.row-shop .branch-name {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+/* ——— Interactive Soft-Faded Supermarkets Map + Borderless List ——— */
+
+.shop-map-screen {
+  gap: 0.75rem;
+}
+
+.shop-map-canvas {
+  position: relative;
+  width: calc(100% + var(--gutter) * 2);
+  margin-top: -1rem;
+  margin-inline: calc(-1 * var(--gutter));
+  aspect-ratio: 900 / 738;
+  max-height: 22.5rem;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.shop-map-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fluffy Gaussian rounded-rectangle feather is baked directly into supermarkets-map.webp. */
+.shop-map-fade {
+  display: none;
+}
+
+.shop-map-pin {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+/* Circular borderless brand-logo pins floating cleanly over the dark grayscale map. */
+.shop-pin-face {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.42), 0 2px 5px rgb(0 0 0 / 0.28);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+}
+
+.shop-map-pin.active {
+  z-index: 5;
+}
+
+.shop-map-pin.active .shop-pin-face {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px #2DD4BF, 0 10px 24px rgb(0 0 0 / 0.5);
+}
+
+.shop-pin-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.shop-pin-blank {
+  display: grid;
+  place-items: center;
+  background: #12695A;
+  color: #FFFFFF;
+}
+
+.shop-pin-blank .menu-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.shop-map-credit {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0.375rem;
+  z-index: 3;
+  color: #64748B;
+  opacity: 0.65;
+  font-size: 0.65rem;
+  pointer-events: none;
+}
+
+/* Clean airy borderless store list directly under the map (no stacked boxes). */
+.shop-flat-list {
+  display: grid;
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+}
+
+.shop-flat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.625rem 0.375rem;
+  border-bottom: 1px solid #F1F5F9;
+  border-radius: 14px;
+  transition: background-color 160ms ease;
+}
+
+.shop-flat-item:last-child {
+  border-bottom: 0;
+}
+
+.shop-flat-item.active {
+  background: #F0FDF9;
+}
+
+.shop-flat-select {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shop-flat-select .row-name {
+  color: #0F172A;
+  font-size: 0.96875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.shop-flat-select .row-summary {
+  margin-top: 0;
+  color: #64748B;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.live-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.pill-brand-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.info-card.info-card-prayer {
+  gap: 0;
+}
+
+.info-card.info-card-prayer .entry-link {
+  margin-top: 0;
+}
+
+.info-prayer-surface {
+  padding: 0.875rem 1rem;
+}
+
+.info-prayer-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+}
+
+.info-card-prayer .info-title {
+  color: #FFFFFF;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.info-card-prayer .info-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.info-card-prayer .info-note {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.5rem;
+  color: rgb(209 250 229 / 0.85);
+  font-size: 0.8125rem;
+}
+
+.row-prayer .row-head:hover,
+.row-prayer:not(.row-flat) .row-head:active {
+  filter: brightness(1.05);
 }
 
 .chip {
@@ -1024,11 +2191,13 @@ main {
 
 .info-card {
   display: grid;
-  gap: 0.375rem;
-  padding: 0.875rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-card);
-  background: var(--accent-soft);
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.07), 0 1px 3px rgb(15 23 42 / 0.04);
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -1036,8 +2205,16 @@ main {
 }
 
 .info-title {
+  color: #0F172A;
   font-size: 1rem;
+  font-weight: 600;
   line-height: 1.3;
+}
+
+.info-note {
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .info-head {
@@ -1059,22 +2236,43 @@ main {
 }
 
 .legend {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  background: var(--glass-fill);
-  box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 0.06);
+  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+}
+
+.legend[open] {
+  border-radius: 20px;
 }
 
 .legend > summary {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: 48px;
   padding: 0 2.25rem 0 0.875rem;
-  color: var(--accent);
-  font-weight: 700;
+  color: #0F172A;
+  font-size: 0.875rem;
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
+}
+
+.legend-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #D1FAE5;
+  color: #065F46;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .legend > summary::-webkit-details-marker {
@@ -1161,15 +2359,6 @@ main {
   font-weight: 700;
 }
 
-/* ——— Footer ——— */
-
-.site-footer {
-  padding-block: 1.5rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
-  color: var(--ink);
-  font-size: 0.875rem;
-}
-
 @media (min-width: 40rem) {
   :root {
     --gutter: 1.5rem;
@@ -1181,10 +2370,22 @@ main {
 }
 
 @media (hover: hover) {
-  .menu-link:hover,
-  .group-link:hover,
   .row-head:hover {
     background: var(--accent-soft);
+  }
+
+  .group-link:hover {
+    border-color: rgb(15 23 42 / 0.16);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgb(15 23 42 / 0.11), 0 2px 6px rgb(15 23 42 / 0.05);
+  }
+
+  .menu-link:hover {
+    transform: translateY(-2px);
+  }
+
+  .menu-link:hover .menu-cta-circle {
+    transform: translate(2px, -2px);
   }
 
   .row-flat .row-head:hover {
@@ -1192,8 +2393,6 @@ main {
   }
 }
 
-.menu-link:active,
-.group-link:active,
 .row:not(.row-flat) .row-head:active,
 .legend > summary:active {
   background: var(--accent-soft);
@@ -1209,12 +2408,14 @@ main {
   }
 
   .menu-link,
+  .menu-cta-circle,
+  .menu-art,
   .group-link,
   .row-head,
   .entry-link,
   .copy-button,
   .chip {
-    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 180ms ease, box-shadow 180ms ease;
   }
 
   .menu-link:active,
@@ -1225,20 +2426,280 @@ main {
   }
 
   .view:not([hidden]) {
-    animation: view-in 170ms ease-out both;
+    animation: view-in 170ms ease-out;
   }
 
   @keyframes view-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
     }
   }
 }
 
+/* ——— Halal Food & Groceries: One-by-One Swipeable Showcase Carousel ——— */
+
+.food-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.food-dial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.food-dial-stage {
+  position: relative;
+  width: calc(100% + var(--gutter) * 2);
+  margin-top: -1rem;
+  margin-inline: calc(-1 * var(--gutter));
+  height: 17.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Soft ambient color-fade cloud spreading from each icon's own palette into pure white */
+.food-dial-auras {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
+}
+
+.food-dial-aura {
+  position: absolute;
+  inset: -18% -12% 0;
+  background:
+    radial-gradient(ellipse 58% 58% at 50% 42%, var(--aura-a) 0%, transparent 72%),
+    radial-gradient(ellipse 68% 52% at 64% 34%, var(--aura-b) 0%, transparent 74%),
+    radial-gradient(ellipse 56% 52% at 34% 48%, var(--aura-b) 0%, transparent 72%);
+  filter: blur(26px);
+  will-change: opacity, transform;
+}
+
+.food-dial-track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.food-dial-track::-webkit-scrollbar {
+  display: none;
+}
+
+.food-dial-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.food-dial-track:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+.food-dial-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: grid;
+  place-items: center;
+  padding-top: 0.75rem;
+}
+
+.food-dial-hero-link {
+  display: grid;
+  place-items: center;
+  width: 12.25rem;
+  height: 12.25rem;
+  border-radius: 50%;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Crisp pure-white circular medallion framing each ultra-HD icon cleanly over the colored aura */
+.food-dial-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 11rem;
+  height: 11rem;
+  padding: 0;
+  border: 5px solid #FFFFFF;
+  border-radius: 50%;
+  background: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 22px 44px rgb(15 23 42 / 0.13), 0 4px 12px rgb(15 23 42 / 0.06);
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.food-dial-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.food-dial-nav {
+  position: absolute;
+  top: 52%;
+  z-index: 4;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  padding: 0;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.86);
+  color: #0F172A;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.08);
+  cursor: pointer;
+  transition: opacity 180ms ease, transform 160ms ease, background-color 140ms ease;
+}
+
+.food-dial-prev {
+  left: 0.875rem;
+}
+
+.food-dial-next {
+  right: 0.875rem;
+}
+
+.food-dial-nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.food-dial-nav:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.food-dial-nav-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.food-dial-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: -0.25rem;
+  padding-inline: 1rem;
+  width: 100%;
+}
+
+.food-dial-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #0F172A;
+  will-change: opacity, transform;
+}
+
+.food-dial-count {
+  margin: 0.35rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #64748B;
+  will-change: opacity;
+}
+
+.food-dial-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 13.75rem;
+  min-height: 3.125rem;
+  margin-top: 1.25rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: #0F172A;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.96875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow: 0 12px 26px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.1);
+  transition: transform 160ms ease, background-color 140ms ease, box-shadow 160ms ease;
+}
+
+.food-dial-cta .menu-cta-arrow {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: #FFFFFF;
+}
+
+.food-dial-cta:active {
+  transform: scale(0.97);
+}
+
+.food-dial-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.food-dial-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #CBD5E1;
+  cursor: pointer;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+.food-dial-dot.active {
+  width: 24px;
+  background: var(--dot-accent, #0F172A);
+}
+
+.food-direct-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #F1F5F9;
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .search-input,
-  .clear-button,
   .entry-link,
   .copy-button {
     -webkit-backdrop-filter: saturate(180%) blur(12px);

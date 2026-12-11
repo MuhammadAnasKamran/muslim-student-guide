@@ -13,7 +13,7 @@ test('every asset link carries a content hash', () => {
   try {
     const version = assemble(out);
     const files = readdirSync(out);
-    for (const name of ['index.html', 'app.js', 'guide.js', 'styles.css', 'background.jpg', 'content.json']) {
+    for (const name of ['index.html', 'app.js', 'guide.js', 'washrooms-3d.js', 'styles.css', 'content.json']) {
       assert.ok(files.includes(name), `${name} is missing from the published folder`);
     }
 
@@ -23,9 +23,7 @@ test('every asset link carries a content hash', () => {
 
     const app = readFileSync(path.join(out, 'app.js'), 'utf8');
     assert.match(app, new RegExp(`\\./guide\\.js\\?v=${version['guide.js']}`), 'the module import needs the hash too');
-
-    const css = readFileSync(path.join(out, 'styles.css'), 'utf8');
-    assert.match(css, new RegExp(`background\\.jpg\\?v=${version['background.jpg']}`));
+    assert.match(app, new RegExp(`\\./washrooms-3d\\.js\\?v=${version['washrooms-3d.js']}`), 'the 3D module import needs the hash too');
 
     // The same input must produce the same hashes, so unchanged files stay cached.
     const again = assemble(out);

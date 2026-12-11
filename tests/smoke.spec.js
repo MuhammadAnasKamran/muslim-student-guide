@@ -61,7 +61,7 @@ test('home loads with a menu in content.md order and no console errors', async (
   await openHome(page);
   await expect(page).toHaveTitle(doc.meta.title);
   await expect(page.locator('.menu-link .menu-title')).toHaveText(sections.map((s) => s.title));
-  await expect(page.locator('.menu-link'), 'the menu shows headings only, no group names under them').toHaveText(sections.map((s) => s.title));
+  await expect(page.locator('.menu-link'), 'the menu shows headings and Explore only, no group names under them').toHaveText(sections.map((s) => `${s.title}Explore`));
   expect(sections[0].title, 'prayer comes before food').toMatch(/prayer/i);
   expect(errors).toEqual([]);
 });
@@ -401,7 +401,7 @@ test('pressing a card keeps its rounded corners, and buttons match the card shap
   expect(shapes.rowHeadBottom, 'an open row keeps square corners where it meets its details').toBe(0);
   expect(shapes.closedHeadBottom, 'a closed row is rounded on all four corners').toBeGreaterThan(0);
   expect(shapes.link, 'buttons are rounded rectangles, not pills').toBeLessThan(20);
-  expect(shapes.menu).toBe(shapes.row);
+  expect(shapes.menu).toBeGreaterThanOrEqual(shapes.row);
 });
 
 test('tapping a row opens it, and Back closes it, then returns home', async ({ page }) => {

@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './parse.mjs';
 
-const HASHED = ['styles.css', 'app.js', 'guide.js', 'background.jpg'];
+const HASHED = ['styles.css', 'app.js', 'guide.js', 'washrooms-3d.js'];
 
 export function assemble(outDir) {
   rmSync(outDir, { recursive: true, force: true });

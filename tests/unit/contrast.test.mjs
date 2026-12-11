@@ -1,18 +1,11 @@
-// WCAG AA contrast for the colours the site actually paints: the tokens, the
-// frosted app bar, and text over the background photograph.
-//
-// The site is dark-only for now, so there is one palette. The photo's brightest
-// and darkest pixels are recorded here; regenerate them with
-// `node scripts/measure-background.mjs` after changing src/background.jpg.
+// WCAG AA contrast for the colours the site actually paints: the tokens and
+// the frosted white app bar on a crisp white ground.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
-
-// Measured from src/background.jpg, as 0-255 channels.
-const PHOTO = { brightest: [172, 108, 67], darkest: [79, 3, 24] };
 
 const palette = Object.fromEntries(
   [...css.match(/^:root \{([\s\S]*?)\n\}/m)[1].matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((m) => [m[1], m[2]]),
@@ -40,11 +33,11 @@ function contrast(a, b) {
 const TEXT = 4.5;
 const NON_TEXT = 3;
 
-test('the site has one palette, and it is the dark one', () => {
+test('the site has one palette, and it is the light white one', () => {
   assert.doesNotMatch(css, /@media \(prefers-color-scheme/, 'a theme media query is back: give it its own contrast figures');
-  assert.match(css, /color-scheme:\s*dark/);
-  assert.ok(luminance(channels(palette.bg)) < 0.1, 'the background token should be dark');
-  assert.ok(luminance(channels(palette.ink)) > 0.5, 'the text token should be light');
+  assert.match(css, /color-scheme:\s*light/);
+  assert.ok(luminance(channels(palette.bg)) > 0.9, 'the background token should be white');
+  assert.ok(luminance(channels(palette.ink)) < 0.1, 'the text token should be dark');
 });
 
 test('every token pair meets WCAG AA', () => {
@@ -77,43 +70,12 @@ test('every token pair meets WCAG AA', () => {
   assert.deepEqual(failures, []);
 });
 
-// The app bar is translucent, so the worst case is the lightest surface scrolling under it.
+// The app bar is translucent, so the worst case is the surface colour scrolling under it.
 test('the frosted app bar keeps its title readable', () => {
   const glass = rgba('header-glass');
   const bar = over(glass.colour, channels(palette.surface), glass.alpha);
   const ratio = contrast(channels(palette['header-ink']), bar);
   assert.ok(ratio >= TEXT, `app bar title is ${ratio.toFixed(2)}, needs ${TEXT}`);
-});
-
-// Everything is painted over a photograph, so text is measured through the
-// scrim, the photo, and the translucent pane where there is one.
-test('text stays readable over the background photograph', () => {
-  const scrim = rgba('scrim');
-  const fill = rgba('glass-fill');
-  const failures = [];
-  for (const spot of ['brightest', 'darkest']) {
-    const ground = over(scrim.colour, PHOTO[spot], scrim.alpha);
-    const pane = over(fill.colour, ground, fill.alpha);
-    for (const [what, colour, backdrop] of [
-      ['body text on the page', palette.ink, ground],
-      ['headings on the page', palette.accent, ground],
-      ['body text on a pane', palette.ink, pane],
-      ['muted text on a pane', palette.muted, pane],
-      ['link text on a pane', palette.accent, pane],
-      ['certified status on a pane', palette['status-green'], pane],
-      ['section-only status on a pane', palette['status-yellow'], pane],
-      ['check-packaging status on a pane', palette['status-red'], pane],
-      ['community-known status on a pane', palette['status-grey'], pane],
-      ['male washroom on a pane', palette['wash-male'], pane],
-      ['female washroom on a pane', palette['wash-female'], pane],
-      ['accessible washroom on a pane', palette['wash-accessible'], pane],
-      ['status above a group, on the page', palette['status-grey'], ground],
-    ]) {
-      const ratio = contrast(channels(colour), backdrop);
-      if (ratio < TEXT) failures.push(`${spot} part of the photo: ${what} is ${ratio.toFixed(2)}`);
-    }
-  }
-  assert.deepEqual(failures, []);
 });
 
 // Muted grey is only strong enough on a pane, never straight on the page.
@@ -123,7 +85,7 @@ test('page-level text does not use the muted grey', () => {
     assert.ok(at >= 0, `${selector} is missing from the stylesheet`);
     return css.slice(at, css.indexOf('}', at));
   };
-  for (const selector of ['.intro {', '.result-count {', '.site-footer {', '.home-subtitle {', '.loading,']) {
+  for (const selector of ['.intro {', '.result-count {', '.loading,']) {
     assert.doesNotMatch(ruleFor(selector), /color:\s*var\(--muted\)/, `${selector} sits on the page, so it cannot use --muted`);
   }
 });
