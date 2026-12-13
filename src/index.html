@@ -15,6 +15,22 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+    <div class="splash-arc-wrap" aria-hidden="true">
+      <img class="splash-arc" src="menu-art/splash-arc.webp" alt="" decoding="async">
+    </div>
+    <div class="splash-body">
+      <svg class="splash-emblem" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M10 42V22C10 13.5 17 7.5 24 4.5C31 7.5 38 13.5 38 22V42" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16.5 42V24.5C16.5 18.8 20.3 14.8 24 12.6C27.7 14.8 31.5 18.8 31.5 24.5V42" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+        <path d="M26.6 21.8A5.2 5.2 0 1 0 29.8 30.2A4.2 4.2 0 1 1 26.6 21.8Z" fill="currentColor"/>
+      </svg>
+      <h2 class="splash-title" id="splash-title">Muslim Student Guide</h2>
+      <p class="splash-sub">Your campus companion at PolyU</p>
+      <button class="splash-cta" id="splash-start" type="button">Get Started</button>
+    </div>
+  </div>
+
   <header class="appbar">
     <div class="appbar-inner">
       <button class="back-button" id="back" type="button" hidden><span class="back-face"><svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="visually-hidden">Back</span></span></button>

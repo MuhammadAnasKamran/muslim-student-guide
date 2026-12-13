@@ -141,12 +141,185 @@ input {
   white-space: nowrap;
 }
 
+/* ——— First-Load Welcome / Loading Splash (White & Green Eclipse) ——— */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) 1.75rem max(2.25rem, env(safe-area-inset-bottom, 0px));
+  background: #FFFFFF;
+  color: #0B1F1A;
+  transition: background-color 520ms ease 240ms;
+}
+
+.splash[hidden] {
+  display: none;
+}
+
+/* Option 3: Horizon Dawn — eclipse arc blooms upward while title & CTA glide down to part the horizon. */
+.splash.is-leaving {
+  background: transparent;
+  pointer-events: none;
+}
+
+.splash-arc-wrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(112vw, 34rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 880ms cubic-bezier(0.22, 1, 0.36, 1), opacity 640ms ease 180ms;
+}
+
+.splash.is-leaving .splash-arc-wrap {
+  transform: translateX(-50%) translateY(-32vh) scale(1.36);
+  opacity: 0;
+}
+
+.splash-arc {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.splash-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 22.5rem;
+  margin-bottom: clamp(1.5rem, 6vh, 4rem);
+  text-align: center;
+  will-change: transform, opacity;
+  transition: transform 740ms cubic-bezier(0.55, 0.05, 0.3, 1), opacity 460ms ease 80ms;
+}
+
+.splash.is-leaving .splash-body {
+  transform: translateY(84px);
+  opacity: 0;
+}
+
+/* Home cards poise softly behind the splash and cascade into place as the horizon parts. */
+body.splash-active .appbar {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+body.splash-active .view-home .menu-link,
+body.splash-active .view-home .search-dock {
+  opacity: 0;
+  transform: translateY(22px) scale(0.975);
+}
+
+body.splash-unveiling .appbar {
+  transition: opacity 420ms ease 240ms, transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 240ms;
+}
+
+body.splash-unveiling .view-home .menu-link:nth-child(1) {
+  transition: opacity 480ms ease 250ms, transform 580ms cubic-bezier(0.22, 1, 0.36, 1) 250ms;
+}
+
+body.splash-unveiling .view-home .menu-link:nth-child(2) {
+  transition: opacity 480ms ease 340ms, transform 580ms cubic-bezier(0.22, 1, 0.36, 1) 340ms;
+}
+
+body.splash-unveiling .view-home .menu-link:nth-child(3) {
+  transition: opacity 480ms ease 430ms, transform 580ms cubic-bezier(0.22, 1, 0.36, 1) 430ms;
+}
+
+body.splash-unveiling .view-home .search-dock {
+  transition: opacity 460ms ease 490ms, transform 540ms cubic-bezier(0.22, 1, 0.36, 1) 490ms;
+}
+
+.splash-emblem {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1.5rem;
+  color: #0F4F40;
+}
+
+.splash-title {
+  margin: 0;
+  font-family: "Urbanist", "Century Gothic", "Futura", "Avenir Next", system-ui, sans-serif;
+  font-size: clamp(1.85rem, 7.2vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #111114;
+}
+
+.splash-sub {
+  max-width: 19.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.96875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #4A635D;
+}
+
+.splash-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.375rem;
+  margin-top: 2.25rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: #111114;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 12px 32px rgb(17 17 20 / 0.28),
+    0 0 26px rgb(17 17 20 / 0.14);
+  transition: transform 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
+}
+
+.splash-cta:hover {
+  background: #1B1B20;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 16px 38px rgb(17 17 20 / 0.34),
+    0 0 32px rgb(17 17 20 / 0.18);
+}
+
+.splash-cta:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .splash-arc-wrap,
+  .splash-body,
+  .splash-cta {
+    transition: none;
+  }
+}
+
 /* ——— App bar ——— */
 
 .appbar {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 50;
   padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid var(--line);
   background: var(--header-bg);
@@ -1663,6 +1836,25 @@ main {
   margin-top: 0.25rem;
 }
 
+.prayer-bottom-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  margin-top: 0.35rem;
+}
+
+.prayer-bottom-row .prayers {
+  margin-top: 0;
+}
+
+.prayer-bottom-row .entry-link-pill {
+  margin-left: auto;
+}
+
 .row-prayer .prayer-list {
   gap: 0.375rem;
 }
@@ -1859,6 +2051,8 @@ main {
 
 .shop-map-canvas {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
   width: calc(100% + var(--gutter) * 2);
   margin-top: -1rem;
   margin-inline: calc(-1 * var(--gutter));
@@ -1885,8 +2079,8 @@ main {
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1894,18 +2088,18 @@ main {
   cursor: pointer;
 }
 
-/* Circular borderless brand-logo pins floating cleanly over the dark grayscale map. */
+/* Rounded-square white-framed pins floating cleanly over the light pastel map. */
 .shop-pin-face {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
+  width: 44px;
+  height: 44px;
+  padding: 3.5px;
   border: 0;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: 13px;
+  background: #FFFFFF;
   overflow: hidden;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.42), 0 2px 5px rgb(0 0 0 / 0.28);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.14), 0 2px 6px rgb(15 23 42 / 0.08), 0 0 0 1px rgb(15 23 42 / 0.04);
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
 }
 
@@ -1914,27 +2108,27 @@ main {
 }
 
 .shop-map-pin.active .shop-pin-face {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 3px #2DD4BF, 0 10px 24px rgb(0 0 0 / 0.5);
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2.5px #12695A, 0 12px 26px rgb(15 23 42 / 0.22), 0 4px 10px rgb(15 23 42 / 0.10);
 }
 
 .shop-pin-logo {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 9.5px;
   object-fit: cover;
 }
 
 .shop-pin-blank {
   display: grid;
   place-items: center;
-  background: #12695A;
-  color: #FFFFFF;
+  background: #E8F5F1;
+  color: #12695A;
 }
 
 .shop-pin-blank .menu-icon {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
 .shop-map-credit {
@@ -1943,7 +2137,7 @@ main {
   bottom: 0.375rem;
   z-index: 3;
   color: #64748B;
-  opacity: 0.65;
+  opacity: 0.72;
   font-size: 0.65rem;
   pointer-events: none;
 }
@@ -2625,14 +2819,6 @@ main {
   letter-spacing: -0.025em;
   color: #0F172A;
   will-change: opacity, transform;
-}
-
-.food-dial-count {
-  margin: 0.35rem 0 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: #64748B;
-  will-change: opacity;
 }
 
 .food-dial-cta {

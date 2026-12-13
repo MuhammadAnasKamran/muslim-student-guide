@@ -32,7 +32,45 @@ const COPY_MESSAGE_MS = 2500;
 const app = document.getElementById('app');
 const title = document.getElementById('screen-title');
 const backButton = document.getElementById('back');
+const splash = document.getElementById('splash');
+const splashStart = document.getElementById('splash-start');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function initSplash() {
+  if (!splash) return;
+  const dismiss = (immediate = false) => {
+    if (splash.hidden || splash.classList.contains('is-leaving')) return;
+    if (immediate || reducedMotion.matches) {
+      document.body.classList.remove('splash-active', 'splash-unveiling');
+      splash.hidden = true;
+      splash.classList.remove('is-leaving');
+      return;
+    }
+    document.body.classList.add('splash-unveiling');
+    // Force layout so the poised home cards transition cleanly into view.
+    void splash.offsetWidth;
+    requestAnimationFrame(() => {
+      splash.classList.add('is-leaving');
+      document.body.classList.remove('splash-active');
+    });
+    setTimeout(() => {
+      splash.hidden = true;
+      document.body.classList.remove('splash-unveiling');
+    }, 940);
+  };
+  // Deep links (e.g. #/prayer-facilities) open straight to their screen.
+  if (location.hash && location.hash !== '#' && location.hash !== '#/') {
+    dismiss(true);
+    return;
+  }
+  document.body.classList.add('splash-active');
+  splashStart?.addEventListener('click', () => dismiss(false));
+  window.addEventListener('hashchange', () => {
+    if (location.hash && location.hash !== '#' && location.hash !== '#/') dismiss(true);
+  });
+}
+
+initSplash();
 
 const view = {
   maps: { places: {} }, // src/maps/previews.json: map previews by link
@@ -447,7 +485,7 @@ function renderGroup(screenId, blocks, subsection, rows, { foodCards = false, pr
       group.append(renderProse(block));
       continue;
     }
-    if ((block.type === 'chain' || !isInfoCard(block)) && sharedAbove.length && !sharedShown) {
+    if ((block.type === 'chain' || !isInfoCard(block)) && sharedAbove.length && !sharedShown && !prayerCards) {
       group.append(renderShared(sharedAbove));
       sharedShown = true;
     }
@@ -524,16 +562,16 @@ function renderChain(chain, shared, { foodCard = false, shopCard = false } = {})
 // The card that opens a group's page: just its name, so the screen reads at a glance.
 // Every halal status and warning shows on the page itself, on the rows.
 const GROUP_THEMES = [
-  [/deliver/i, { accent: '#9333EA', auraA: 'rgb(147 51 234 / 0.34)', auraB: 'rgb(196 181 253 / 0.42)', unit: 'services' }],
-  [/campus|university/i, { accent: '#4F46E5', auraA: 'rgb(79 70 229 / 0.34)', auraB: 'rgb(56 189 248 / 0.38)', unit: 'places' }],
-  [/hall|residence|dorm/i, { accent: '#EA580C', auraA: 'rgb(251 146 60 / 0.38)', auraB: 'rgb(253 186 116 / 0.42)', unit: 'halls' }],
-  [/kitchen|home|cook/i, { accent: '#059669', auraA: 'rgb(16 185 129 / 0.34)', auraB: 'rgb(110 231 183 / 0.42)', unit: 'kitchens' }],
-  [/grocer|shop|market|store/i, { accent: '#E11D48', auraA: 'rgb(244 63 94 / 0.34)', auraB: 'rgb(253 164 175 / 0.42)', unit: 'stores' }],
+  [/deliver/i, { accent: '#9333EA', auraA: 'rgb(147 51 234 / 0.34)', auraB: 'rgb(196 181 253 / 0.42)' }],
+  [/campus|university/i, { accent: '#4F46E5', auraA: 'rgb(79 70 229 / 0.34)', auraB: 'rgb(56 189 248 / 0.38)' }],
+  [/hall|residence|dorm/i, { accent: '#EA580C', auraA: 'rgb(251 146 60 / 0.38)', auraB: 'rgb(253 186 116 / 0.42)' }],
+  [/kitchen|home|cook/i, { accent: '#059669', auraA: 'rgb(16 185 129 / 0.34)', auraB: 'rgb(110 231 183 / 0.42)' }],
+  [/grocer|shop|market|store/i, { accent: '#E11D48', auraA: 'rgb(244 63 94 / 0.34)', auraB: 'rgb(253 164 175 / 0.42)' }],
 ];
 
 function groupTheme(title) {
   const match = GROUP_THEMES.find(([pattern]) => pattern.test(title));
-  return match ? match[1] : { accent: '#12695A', auraA: 'rgb(18 105 90 / 0.32)', auraB: 'rgb(110 231 183 / 0.36)', unit: 'items' };
+  return match ? match[1] : { accent: '#12695A', auraA: 'rgb(18 105 90 / 0.32)', auraB: 'rgb(110 231 183 / 0.36)' };
 }
 
 function renderGroupCarousel(sectionTitle, items, directLinks) {
@@ -596,16 +634,14 @@ function renderGroupCarousel(sectionTitle, items, directLinks) {
 
   // Caption + primary CTA directly beneath the hero stage
   const firstItem = items[0];
-  const firstTheme = groupTheme(firstItem.subsection.title);
   const titleEl = h('h2', { class: 'food-dial-title' }, firstItem.subsection.title);
-  const countEl = h('p', { class: 'food-dial-count' }, `${firstItem.count} ${firstTheme.unit}`);
   const ctaEl = h(
     'a',
     { class: 'food-dial-cta', href: routeFor(firstItem.id) },
     h('span', {}, 'Explore'),
     exploreArrow(),
   );
-  const caption = h('div', { class: 'food-dial-caption' }, titleEl, countEl, ctaEl);
+  const caption = h('div', { class: 'food-dial-caption' }, titleEl, ctaEl);
 
   // Pagination dots
   const dotsWrap = h('div', { class: 'food-dial-dots', role: 'tablist', 'aria-label': 'Categories' });
@@ -656,19 +692,16 @@ function renderGroupCarousel(sectionTitle, items, directLinks) {
       auraNodes[i].style.transform = `translate3d(${(-d * 18).toFixed(1)}%, 0, 0) scale(${(0.92 + auraAlpha * 0.1).toFixed(3)})`;
     }
 
-    // Smoothly fade & glide title/count during mid-swipe transitions
+    // Smoothly fade & glide title during mid-swipe transitions
     const textFade = Math.max(0.18, 1 - frac * 1.85);
     const textShift = frac * 8;
     titleEl.style.opacity = textFade.toFixed(3);
     titleEl.style.transform = `translateY(${textShift.toFixed(1)}px)`;
-    countEl.style.opacity = textFade.toFixed(3);
 
     if (nearest !== currentIdx) {
       currentIdx = nearest;
       const active = items[currentIdx];
-      const t = groupTheme(active.subsection.title);
       titleEl.textContent = active.subsection.title;
-      countEl.textContent = `${active.count} ${t.unit}`;
       ctaEl.href = routeFor(active.id);
       dotNodes.forEach((dot, i) => {
         const isActive = i === currentIdx;
@@ -752,14 +785,11 @@ function renderGroupLink(screenId, subsection) {
 // A group that is only a link opens it straight from its card.
 function renderDirectLink(entry) {
   const { link, logo } = rowParts(entry);
-  const note = entry.fields.find((f) => f.key === 'note')?.value;
   const title = h('h3', { class: 'group-title' }, entry.name);
   return h(
     'a',
     { class: 'group-link group-link-out', href: link.href, rel: 'noopener', target: '_blank', 'data-entry-id': entry.id },
     logo ? h('span', { class: 'info-head' }, renderLogo(logo, 'info-logo'), title) : title,
-    note ? h('span', { class: 'group-note' }, note) : null,
-    h('span', { class: 'link-host' }, link.host),
     h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
   );
 }
@@ -816,6 +846,8 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
 
   const jummahOnTitle = prayerCard && parts.prayers && parts.prayers.jummah !== null;
   const prayerPillLink = prayerCard && parts.link && (parts.link.onRow || parts.link.map) ? parts.link : null;
+  const hasExtraBody = Boolean(parts.warnings.length || parts.photo || parts.facts.length || parts.copyAddress);
+  const inlinePrayerMap = Boolean(prayerPillLink && prayerPillLink.map && !hasExtraBody && parts.prayers);
   const head = [
     foodCard && parts.expandable ? renderFoodNotch() : null,
     prayerCard ? renderMihrabArch() : null,
@@ -830,17 +862,21 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
       !foodCard && parts.status ? renderStatus(parts.status) : null,
       jummahOnTitle ? renderJummahBadge(parts.prayers.jummah) : null,
     ),
-    parts.summary ? h('span', { class: 'row-summary' }, parts.summary) : null,
+    inlinePrayerMap
+      ? h('div', { class: 'prayer-bottom-row' }, parts.summary ? h('span', { class: 'row-summary' }, parts.summary) : null, renderLink(prayerPillLink, { pill: true }))
+      : parts.summary
+        ? h('span', { class: 'row-summary' }, parts.summary)
+        : null,
     foodCard && parts.status ? h('span', { class: 'row-status-line' }, renderStatus(parts.status)) : null,
     parts.chips.length ? h('span', { class: 'row-chips' }, ...parts.chips.map(renderChip)) : null,
-    parts.prayers ? renderPrayers(parts.prayers, { omitJummah: jummahOnTitle }) : null,
+    !inlinePrayerMap && parts.prayers ? renderPrayers(parts.prayers, { omitJummah: jummahOnTitle }) : null,
     parts.washrooms ? renderWashrooms(parts.washrooms) : null,
     // A row that opens keeps its warning in the drop-down; a row that doesn't shows it here.
     ...(parts.expandable ? [] : parts.warnings.map((text) => h('span', { class: 'row-warning' }, text))),
   ];
 
   const row = renderRow(entry, id, parts, head, { foodCard, prayerCard, hideBodyLink: Boolean(prayerPillLink) });
-  if (!prayerPillLink && !parts.link?.onRow) return row;
+  if (inlinePrayerMap || (!prayerPillLink && !parts.link?.onRow)) return row;
   if (prayerPillLink) {
     return h(
       'div',
