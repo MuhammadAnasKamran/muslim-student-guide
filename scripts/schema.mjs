@@ -31,6 +31,7 @@ export const ENTRY_KEYS = [
   'notes',
   'link',
   'link-label',
+  'website',
   'photo',
   'logo',
   'washrooms',

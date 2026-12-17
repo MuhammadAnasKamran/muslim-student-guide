@@ -36,11 +36,259 @@ const splash = document.getElementById('splash');
 const splashStart = document.getElementById('splash-start');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+function initSplashParticles() {
+  if (!splash || reducedMotion.matches) return () => {};
+  const canvas = document.createElement('canvas');
+  canvas.className = 'splash-particle-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  splash.prepend(canvas);
+  splash.classList.add('has-particle-canvas');
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    splash.classList.remove('has-particle-canvas');
+    return () => {};
+  }
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  // Emerald-to-sage palette matching the original splash-arc artwork
+  const PALETTE = [
+    [11, 93, 68],    // deep emerald core
+    [16, 134, 96],   // rich jade
+    [22, 163, 114],  // vibrant emerald
+    [52, 189, 138],  // bright mint
+    [110, 206, 164], // soft sage-mint
+    [152, 196, 162], // warm sage mist
+  ];
+
+  // Spine chain for true snake-like following (never clumps into a ball)
+  const SPINE_LEN = 58;
+  const spine = [];
+  const restSpine = [];
+
+  function computeRestArc() {
+    restSpine.length = 0;
+    const arcW = Math.min(width * 1.08, 560);
+    const cx = width * 0.5;
+    const baseY = Math.min(height * 0.44, 340);
+    const archH = Math.min(arcW * 0.34, 155);
+    for (let i = 0; i < SPINE_LEN; i++) {
+      const u = i / (SPINE_LEN - 1); // 0 = left, 1 = right
+      const angle = Math.PI * (1.06 - u * 1.12);
+      const x = cx + Math.cos(angle) * (arcW * 0.5);
+      const y = baseY - Math.sin(angle) * archH;
+      restSpine.push({ x, y });
+    }
+    if (!spine.length) {
+      for (let i = 0; i < SPINE_LEN; i++) {
+        spine.push({ x: restSpine[i].x, y: restSpine[i].y });
+      }
+    }
+  }
+
+  function resize() {
+    const rect = splash.getBoundingClientRect();
+    width = Math.max(1, rect.width || window.innerWidth);
+    height = Math.max(1, rect.height || window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    computeRestArc();
+  }
+  resize();
+
+  // Deterministic pseudo-random helper for organic stippled particle cloud along the ribbon
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const gauss = () => (rand() + rand() + rand() - 1.5) * 0.85;
+
+  const COUNT = 1120;
+  const particles = [];
+  for (let i = 0; i < COUNT; i++) {
+    const t = rand(); // normalized position along the snake spine [0..1]
+    const band = gauss(); // perpendicular spread (-1.3..1.3)
+    const distFromCore = Math.abs(band);
+    // Darker emerald near the lower/inner core, lighter misty sage on the outer edge
+    const colorIdx = Math.min(
+      PALETTE.length - 1,
+      Math.max(0, Math.floor((t * 0.45 + distFromCore * 0.55) * PALETTE.length)),
+    );
+    const [r, g, b] = PALETTE[colorIdx];
+    const size = 0.9 + rand() * 1.65;
+    const baseAlpha = Math.max(0.16, Math.min(0.88, 0.86 - distFromCore * 0.52 + (rand() - 0.5) * 0.16));
+    const idx = Math.min(SPINE_LEN - 1, Math.floor(t * (SPINE_LEN - 1)));
+    particles.push({
+      t,
+      band,
+      spread: 26 + rand() * 22,
+      phase: rand() * Math.PI * 2,
+      speed: 0.8 + rand() * 1.4,
+      size,
+      r,
+      g,
+      b,
+      baseAlpha,
+      x: spine[idx].x,
+      y: spine[idx].y,
+      vx: 0,
+      vy: 0,
+    });
+  }
+
+  let pointerActive = false;
+  let pointerX = width * 0.5;
+  let pointerY = height * 0.3;
+  let activePointerId = null;
+
+  function onPointerDown(e) {
+    if (splash.hidden || splash.classList.contains('is-leaving')) return;
+    if (e.target.closest('#splash-start')) return;
+    pointerActive = true;
+    activePointerId = e.pointerId;
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+  }
+
+  function onPointerMove(e) {
+    if (splash.hidden || splash.classList.contains('is-leaving')) return;
+    if (e.pointerType === 'mouse' && !pointerActive) {
+      // Gentle hover follow on desktop as well if desired only while dragging, keep consistent with touch drag
+      return;
+    }
+    if (!pointerActive || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+  }
+
+  function onPointerUp(e) {
+    if (!pointerActive || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    pointerActive = false;
+    activePointerId = null;
+    // If finger dragged onto the Get Started button and lifted there, open the guide!
+    if (splashStart) {
+      const r = splashStart.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        splashStart.click();
+      }
+    }
+  }
+
+  splash.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  window.addEventListener('pointercancel', onPointerUp, { passive: true });
+  window.addEventListener('resize', resize);
+
+  let rafId = 0;
+  let stopped = false;
+
+  function frame(now) {
+    if (stopped) return;
+    const time = now * 0.001;
+
+    // 1. Update snake spine:
+    //    - Active touch: head follows finger, each subsequent joint follows the one ahead at fixed spacing
+    //    - Idle: smoothly relaxes back into the graceful resting arch
+    const segLen = Math.max(4.5, Math.min(7.2, Math.min(width, height) * 0.014));
+    if (pointerActive) {
+      spine[0].x += (pointerX - spine[0].x) * 0.32;
+      spine[0].y += (pointerY - spine[0].y) * 0.32;
+      for (let i = 1; i < SPINE_LEN; i++) {
+        const prev = spine[i - 1];
+        const cur = spine[i];
+        const dx = cur.x - prev.x;
+        const dy = cur.y - prev.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        if (dist > segLen) {
+          const pull = (dist - segLen) / dist;
+          cur.x -= dx * pull * 0.72;
+          cur.y -= dy * pull * 0.72;
+        }
+      }
+    } else {
+      for (let i = 0; i < SPINE_LEN; i++) {
+        const rest = restSpine[i];
+        const breathY = Math.sin(time * 1.15 + i * 0.14) * 3.5;
+        spine[i].x += (rest.x - spine[i].x) * 0.055;
+        spine[i].y += (rest.y + breathY - spine[i].y) * 0.055;
+      }
+    }
+
+    // 2. Render particles along the ribbon normal at each particle's spine index
+    ctx.clearRect(0, 0, width, height);
+    const ribbonScale = pointerActive ? 0.56 : 1.0;
+
+    for (let i = 0; i < COUNT; i++) {
+      const p = particles[i];
+      const fIdx = p.t * (SPINE_LEN - 1);
+      const i0 = Math.floor(fIdx);
+      const i1 = Math.min(SPINE_LEN - 1, i0 + 1);
+      const frac = fIdx - i0;
+      const sx = spine[i0].x + (spine[i1].x - spine[i0].x) * frac;
+      const sy = spine[i0].y + (spine[i1].y - spine[i0].y) * frac;
+
+      // Tangent & perpendicular normal so the particle cloud stays a ribbon around the snake curve
+      const prev = spine[Math.max(0, i0 - 1)];
+      const next = spine[Math.min(SPINE_LEN - 1, i0 + 1)];
+      let tx = next.x - prev.x;
+      let ty = next.y - prev.y;
+      const tLen = Math.hypot(tx, ty) || 1;
+      tx /= tLen;
+      ty /= tLen;
+      const nx = -ty;
+      const ny = tx;
+
+      // Taper gently at the very tips of the arc / snake
+      const taper = pointerActive
+        ? Math.sin(Math.pow(p.t, 0.7) * Math.PI) * 0.85 + 0.22
+        : Math.sin(p.t * Math.PI) * 0.78 + 0.32;
+      const flutter = Math.sin(time * p.speed + p.phase) * 2.8;
+      const off = p.band * p.spread * ribbonScale * taper + flutter;
+      const targetX = sx + nx * off;
+      const targetY = sy + ny * off;
+
+      // Smooth organic particle follow
+      const ease = pointerActive ? 0.24 : 0.12;
+      p.x += (targetX - p.x) * ease;
+      p.y += (targetY - p.y) * ease;
+
+      const alpha = p.baseAlpha * (0.85 + 0.15 * Math.sin(time * p.speed + p.phase));
+      ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+    splash.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+    window.removeEventListener('resize', resize);
+  };
+}
+
 function initSplash() {
   if (!splash) return;
+  let stopParticles = () => {};
   const dismiss = (immediate = false) => {
     if (splash.hidden || splash.classList.contains('is-leaving')) return;
     if (immediate || reducedMotion.matches) {
+      stopParticles();
       document.body.classList.remove('splash-active', 'splash-unveiling');
       splash.hidden = true;
       splash.classList.remove('is-leaving');
@@ -54,6 +302,7 @@ function initSplash() {
       document.body.classList.remove('splash-active');
     });
     setTimeout(() => {
+      stopParticles();
       splash.hidden = true;
       document.body.classList.remove('splash-unveiling');
     }, 940);
@@ -64,6 +313,7 @@ function initSplash() {
     return;
   }
   document.body.classList.add('splash-active');
+  stopParticles = initSplashParticles();
   splashStart?.addEventListener('click', () => dismiss(false));
   window.addEventListener('hashchange', () => {
     if (location.hash && location.hash !== '#' && location.hash !== '#/') dismiss(true);
@@ -122,7 +372,9 @@ async function start() {
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => alignStatuses(view.current.screen ? view.screens.get(view.current.screen).node : view.home.results));
+    resizeFrame = requestAnimationFrame(() => {
+      if (view.current.screen) alignStatuses(view.screens.get(view.current.screen).node);
+    });
   });
 
   history.scrollRestoration = 'manual';
@@ -147,32 +399,6 @@ function h(tag, attributes = {}, ...children) {
 // ——— Home: search and the menu ———
 
 function renderHome(doc) {
-  const input = h('input', {
-    class: 'search-input',
-    id: 'search',
-    type: 'search',
-    autocomplete: 'off',
-    autocapitalize: 'none',
-    spellcheck: 'false',
-    enterkeyhint: 'search',
-    placeholder: 'Room, food, shop or area',
-    'aria-describedby': 'result-count',
-  });
-  const clear = h('button', { class: 'clear-button', type: 'button', hidden: true }, 'Clear', h('span', { class: 'visually-hidden' }, ' search'));
-  const submit = h('button', { class: 'search-submit', type: 'submit', 'aria-label': 'Search' }, searchSubmitIcon());
-  const count = h('p', { class: 'result-count', id: 'result-count', 'aria-live': 'polite' });
-  const form = h(
-    'form',
-    { class: 'search', role: 'search' },
-    h('label', { class: 'search-label visually-hidden', for: 'search' }, 'Search the guide'),
-    h(
-      'div',
-      { class: 'search-dock' },
-      count,
-      h('div', { class: 'search-pill' }, searchWandIcon(), input, clear, submit),
-    ),
-  );
-
   const menu = h('nav', { class: 'menu', 'aria-label': 'Guide sections' });
   for (const item of menuItems(doc)) {
     const card = menuCardStyle(item.title);
@@ -202,88 +428,13 @@ function renderHome(doc) {
     );
   }
 
-  const results = h('div', { class: 'results', hidden: true });
-  const emptyTitle = h('p', { class: 'empty-title' });
-  const reset = h('button', { class: 'button', type: 'button' }, 'Clear search');
-  const empty = h('div', { class: 'empty-state', hidden: true }, emptyTitle, h('p', {}, 'Check the spelling or try a shorter word.'), reset);
-
   const node = h(
     'div',
     { class: 'view view-home', 'data-screen': 'home', hidden: true },
     menu,
-    results,
-    empty,
-    form,
   );
-  view.home = { node, input, clear, count, menu, results, empty, emptyTitle };
-
-  input.addEventListener('input', () => {
-    clear.hidden = input.value === '';
-    clearTimeout(view.timer);
-    view.timer = setTimeout(runSearch, SEARCH_DELAY_MS);
-  });
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && input.value) {
-      event.preventDefault();
-      clearSearch();
-    }
-  });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    clearTimeout(view.timer);
-    runSearch();
-    input.blur();
-  });
-  clear.addEventListener('click', clearSearch);
-  reset.addEventListener('click', clearSearch);
+  view.home = { node, menu };
   return node;
-}
-
-function runSearch() {
-  const { input, count, menu, results, empty, emptyTitle } = view.home;
-  const query = normalize(input.value);
-  if (!query) {
-    menu.hidden = false;
-    results.hidden = true;
-    results.replaceChildren();
-    empty.hidden = true;
-    count.textContent = '';
-    return;
-  }
-
-  const groups = new Map();
-  for (const context of view.contexts) {
-    if (!context.text.includes(query)) continue;
-    if (!groups.has(context.section)) groups.set(context.section, []);
-    groups.get(context.section).push(context);
-  }
-  const total = [...groups.values()].reduce((n, list) => n + list.length, 0);
-
-  results.replaceChildren(
-    ...[...groups].map(([section, list]) =>
-      h(
-        'section',
-        { class: 'group' },
-        h('h2', { class: 'group-title' }, section.title),
-        ...list.map(({ entry, subsection }) => renderEntry(entry, { context: subsection?.title })),
-      ),
-    ),
-  );
-  menu.hidden = true;
-  results.hidden = total === 0;
-  alignStatuses(results);
-  empty.hidden = total > 0;
-  count.textContent = total === 0 ? 'No results' : `${total} ${total === 1 ? 'result' : 'results'}`;
-  emptyTitle.textContent = `Nothing matches “${input.value.trim()}”.`;
-}
-
-function clearSearch() {
-  const { input, clear } = view.home;
-  input.value = '';
-  clear.hidden = true;
-  clearTimeout(view.timer);
-  runSearch();
-  input.focus();
 }
 
 // ——— Screens ———
@@ -330,12 +481,19 @@ function renderScreen(section) {
     const pageRows = new Map();
     const pageLegend = renderLegend(entriesIn(subsection.blocks));
     const isSupermarkets = /supermarket/i.test(subsection.title);
-    const shopCards = /supermarket|grocer|kitchen|deliver/i.test(subsection.title);
+    const isDelivery = /deliver/i.test(subsection.title);
+    const isCampusFood = /^(campus|halls)$/i.test(subsection.title) || isDelivery;
+    const shopCards = /supermarket|grocer|kitchen/i.test(subsection.title) && !isDelivery;
     if (isSupermarkets) {
       page.append(renderSupermarketsView(id, subsection.blocks, pageLegend, pageRows));
     } else {
-      if (pageLegend) page.append(pageLegend);
-      page.append(renderGroup(id, subsection.blocks, null, pageRows, { foodCards: !shopCards, shopCards }));
+      if (isCampusFood && !isDelivery) {
+        const inlineLegend = renderInlineLegend(entriesIn(subsection.blocks));
+        if (inlineLegend) page.append(inlineLegend);
+      } else if (!isDelivery && pageLegend) {
+        page.append(pageLegend);
+      }
+      page.append(renderGroup(id, subsection.blocks, null, pageRows, { foodCards: !shopCards && !isCampusFood, campusFoodCards: isCampusFood, shopCards }));
     }
     view.screens.set(id, { title: subsection.title, parentTitle: section.title, node: page, rows: pageRows });
     pages.push(page);
@@ -344,25 +502,75 @@ function renderScreen(section) {
   return [node, ...pages];
 }
 
-// Interactive soft-faded Hung Hom / PolyU map with floating brand-logo pins
-// and a clean borderless store list underneath (replaces heavy stacked boxes).
-const SUPERMARKET_MAP_BOUNDS = { north: 22.3100214, west: 114.1806722, south: 22.3002740, east: 114.1935253 };
-// Gentle visual spread for the 4 closely-clustered Baker Street stores so pins never overlap.
+// Gentle visual spread for closely-clustered Baker Street supermarkets on the PolyU landmark map.
 const SUPERMARKET_PIN_OFFSETS = {
-  'ds-groceries': { dx: -7, dy: -3 },
-  'ka-hing-supermarket': { dx: 9, dy: -2 },
-  wellcome: { dx: -9, dy: 5 },
-  'parknshop-near-hung-hom-halls': { dx: 6, dy: 6 },
+  'ds-groceries': { dx: -5.5, dy: -4.5 },
+  wellcome: { dx: 6.5, dy: -1.5 },
+  'parknshop-near-hung-hom-halls': { dx: 1.5, dy: 5.5 },
 };
 
 function projectSupermarketPin(lat, lng, id) {
-  const b = SUPERMARKET_MAP_BOUNDS;
-  const x = ((lng - b.west) / (b.east - b.west)) * 100;
-  const rad = (deg) => (deg * Math.PI) / 180;
-  const merc = (deg) => Math.log(Math.tan(Math.PI / 4 + rad(deg) / 2));
-  const y = ((merc(b.north) - merc(lat)) / (merc(b.north) - merc(b.south))) * 100;
+  const base = projectMasjidPoint(lat, lng);
   const off = SUPERMARKET_PIN_OFFSETS[id] ?? { dx: 0, dy: 0 };
-  return { x: Math.max(9, Math.min(91, x + off.dx)), y: Math.max(12, Math.min(86, y + off.dy)) };
+  return { x: Math.max(9, Math.min(91, base.x + off.dx)), y: Math.max(12, Math.min(90, base.y + off.dy)) };
+}
+
+function supermarketPinNode(entry, logo) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'shop-teardrop-svg');
+  svg.setAttribute('viewBox', '0 0 48 60');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const shell = document.createElementNS(SVG_NS, 'path');
+  shell.setAttribute('class', 'shop-teardrop-shell');
+  shell.setAttribute('fill', '#FFFFFF');
+  shell.setAttribute(
+    'd',
+    'M24 2C12.4 2 3 11.4 3 23c0 9.8 6.7 18 15.8 20.3 2.4.6 4 2.5 5.2 5.5 1.2-3 2.8-4.9 5.2-5.5C38.3 41 45 32.8 45 23 45 11.4 35.6 2 24 2Z',
+  );
+  svg.append(shell);
+
+  const ring = document.createElementNS(SVG_NS, 'circle');
+  ring.setAttribute('cx', '24');
+  ring.setAttribute('cy', '53.5');
+  ring.setAttribute('r', '4.2');
+  ring.setAttribute('fill', '#FFFFFF');
+  const dot = document.createElementNS(SVG_NS, 'circle');
+  dot.setAttribute('cx', '24');
+  dot.setAttribute('cy', '53.5');
+  dot.setAttribute('r', '2.4');
+  dot.setAttribute('fill', '#0F172A');
+  svg.append(ring, dot);
+
+  const face = logo
+    ? h('img', { class: 'shop-teardrop-logo', src: logo.src, alt: '', decoding: 'async' })
+    : h('span', { class: 'shop-teardrop-logo shop-teardrop-blank' }, menuIcon('shop'));
+
+  return h('span', { class: 'shop-teardrop-wrap' }, svg, face);
+}
+
+// Real Hong Kong district/area labels for each supermarket popup.
+const SUPERMARKET_AREAS = {
+  'parknshop-near-campus': 'Hung Hom',
+  'parknshop-near-homantin-halls': 'Ho Man Tin',
+  'parknshop-near-hung-hom-halls': 'Hung Hom',
+  taste: 'Whampoa',
+  wellcome: 'Hung Hom',
+  'ds-groceries': 'Hung Hom',
+};
+
+function twinSparkleIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'tips-toggle-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  const small = document.createElementNS(SVG_NS, 'path');
+  small.setAttribute('d', 'M7.5 3.2c.3 2.5 1.3 3.5 3.8 3.8-2.5.3-3.5 1.3-3.8 3.8-.3-2.5-1.3-3.5-3.8-3.8 2.5-.3 3.5-1.3 3.8-3.8Z');
+  const big = document.createElementNS(SVG_NS, 'path');
+  big.setAttribute('d', 'M14.8 8.2c.45 3.6 1.85 5 5.45 5.45-3.6.45-5 1.85-5.45 5.45-.45-3.6-1.85-5-5.45-5.45 3.6-.45 5-1.85 5.45-5.45Z');
+  svg.append(small, big);
+  return svg;
 }
 
 function renderSupermarketsView(screenId, blocks, legend, rows) {
@@ -375,90 +583,319 @@ function renderSupermarketsView(screenId, blocks, legend, rows) {
     else if (b.type === 'entry') infoBlocks.push(b);
   }
 
+  // Sample 1: Split top row (Check packaging left, Halal food tips right) + caption below
+  const sharedStatus = shared.find((f) => f.key === 'status')?.value;
+  const statusObj = sharedStatus ? { key: sharedStatus, ...STATUS_LABELS[sharedStatus] } : null;
+  const tipsBtn = infoBlocks.length
+    ? h(
+        'button',
+        { type: 'button', class: 'tips-toggle-btn', 'aria-expanded': 'false' },
+        twinSparkleIcon(),
+        h('span', {}, 'Halal food tips'),
+      )
+    : null;
+
+  const header = h(
+    'div',
+    { class: 'shop-map-header' },
+    h(
+      'div',
+      { class: 'shop-map-header-row' },
+      statusObj ? renderStatus(statusObj, { soft: true }) : null,
+      tipsBtn,
+    ),
+    h('p', { class: 'shop-map-caption' }, 'You can find certified halal food from these markets.'),
+  );
+
+  // Pop-up stacked Halal food tips overlay controlled by the top-right button
+  let tipsOverlay = null;
+  if (infoBlocks.length && tipsBtn) {
+    const stack = h('div', { class: 'tips-stack', role: 'list', 'aria-label': 'Halal food tips' });
+    let topIndex = 0;
+
+    const cards = infoBlocks.map((info) => {
+      const { link, logo, photo } = rowParts(info);
+      const note = info.fields.find((f) => f.key === 'note')?.value;
+      let linkWrap = null;
+      if (link) {
+        const globe = svgIcon('tips-link-globe', [
+          'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',
+          'M3.6 9h16.8',
+          'M3.6 15h16.8',
+          'M12 3a14 14 0 0 1 0 18',
+          'M12 3a14 14 0 0 0 0 18',
+        ]);
+        globe.setAttribute('stroke-width', '1.9');
+        const linkEl = h(
+          'a',
+          { class: 'tips-card-link', href: link.href, target: '_blank', rel: 'noopener' },
+          globe,
+          `${link.text} ↗`,
+          h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+        );
+        linkEl.addEventListener('click', (e) => e.stopPropagation());
+        linkWrap = h('div', { class: 'tips-card-link-wrap' }, linkEl);
+      }
+      const card = h(
+        'article',
+        { class: 'tips-stack-card', id: `entry-${info.id}`, 'data-entry-id': info.id, role: 'listitem' },
+        h(
+          'div',
+          { class: 'tips-card-head' },
+          logo ? renderLogo(logo, 'info-logo') : null,
+          h('h3', { class: 'tips-card-title' }, info.name),
+        ),
+        note ? h('p', { class: 'tips-card-note' }, note) : null,
+        photo ? h('img', { class: 'tips-card-photo', src: photo.src, alt: photo.alt, loading: 'lazy', decoding: 'async' }) : null,
+        linkWrap,
+      );
+      stack.append(card);
+      return card;
+    });
+
+    function layoutStack() {
+      const total = cards.length;
+      cards.forEach((card, i) => {
+        const offset = (i - topIndex + total) % total;
+        card.style.setProperty('--stack-offset', String(offset));
+        card.style.zIndex = String(total - offset);
+        card.classList.toggle('is-front', offset === 0);
+      });
+    }
+    layoutStack();
+
+    // Horizontal swipe support when multiple tip cards are present
+    let touchStartX = null;
+    stack.addEventListener(
+      'touchstart',
+      (e) => {
+        if (cards.length > 1 && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      },
+      { passive: true },
+    );
+    stack.addEventListener(
+      'touchend',
+      (e) => {
+        if (touchStartX === null || cards.length <= 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) {
+          topIndex = (topIndex + (dx < 0 ? 1 : cards.length - 1)) % cards.length;
+          layoutStack();
+        }
+      },
+      { passive: true },
+    );
+
+    const dialog = h('div', { class: 'tips-modal-stage', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Halal food tips' }, stack);
+    tipsOverlay = h('div', { class: 'tips-modal-backdrop', hidden: true }, dialog);
+
+    let animBackdrop = null;
+    let animStage = null;
+    let isOpen = false;
+
+    function openTips() {
+      if (isOpen) return;
+      isOpen = true;
+      if (animBackdrop) animBackdrop.cancel();
+      if (animStage) animStage.cancel();
+      tipsOverlay.hidden = false;
+      tipsBtn.setAttribute('aria-expanded', 'true');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      animBackdrop = tipsOverlay.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 240,
+        easing: 'ease-out',
+      });
+      animStage = dialog.animate(
+        [
+          { opacity: 0, transform: 'translateY(28px) scale(0.88)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' },
+        ],
+        { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    }
+
+    function closeTips() {
+      if (!isOpen) return;
+      isOpen = false;
+      tipsBtn.setAttribute('aria-expanded', 'false');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tipsOverlay.hidden = true;
+        return;
+      }
+      if (animBackdrop) animBackdrop.cancel();
+      if (animStage) animStage.cancel();
+      const backdropAnim = tipsOverlay.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 240,
+        easing: 'ease-in',
+        fill: 'forwards',
+      });
+      const stageAnim = dialog.animate(
+        [
+          { opacity: 1, transform: 'translateY(0) scale(1)' },
+          { opacity: 0, transform: 'translateY(24px) scale(0.88)' },
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
+      );
+      animBackdrop = backdropAnim;
+      animStage = stageAnim;
+      stageAnim.onfinish = () => {
+        if (!isOpen) tipsOverlay.hidden = true;
+        backdropAnim.cancel();
+        stageAnim.cancel();
+      };
+    }
+
+    tipsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isOpen) closeTips();
+      else openTips();
+    });
+
+    // Tapping the card itself OR anywhere outside on the backdrop reverses the animation and closes
+    tipsOverlay.addEventListener('click', () => closeTips());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) closeTips();
+    });
+  }
+
+  // Cream edge-faded map with 3D isometric PolyU landmarks (same map as Nearest Masjid)
+  const mapCanvas = h(
+    'div',
+    { class: 'masjid-map-canvas shop-masjid-map' },
+    h('img', {
+      class: 'shop-map-img',
+      src: 'maps/masjid-map.webp',
+      alt: 'Map of PolyU Campus, Halls, and nearby supermarkets',
+      decoding: 'async',
+    }),
+  );
+
+  for (const lm of MASJID_LANDMARKS) {
+    const pos = projectMasjidPoint(lm.lat, lm.lng);
+    mapCanvas.append(
+      h(
+        'div',
+        {
+          class: `masjid-landmark ${lm.cls}`,
+          style: `left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%`,
+          'aria-hidden': 'true',
+        },
+        h('img', { class: 'masjid-landmark-img', src: lm.src, alt: '', decoding: 'async' }),
+        h('span', { class: 'masjid-landmark-label' }, lm.label),
+      ),
+    );
+  }
+
   const mapPins = new Map();
-  const listRows = new Map();
+  const popups = new Map();
   let activeId = null;
 
   function selectStore(id) {
     activeId = activeId === id ? null : id;
-    for (const [key, pin] of mapPins) pin.classList.toggle('active', key === activeId);
-    for (const [key, row] of listRows) row.classList.toggle('active', key === activeId);
+    for (const [key, pin] of mapPins) {
+      const isActive = key === activeId;
+      pin.classList.toggle('active', isActive);
+      pin.setAttribute('aria-expanded', String(isActive));
+    }
+    for (const [key, popup] of popups) {
+      popup.hidden = key !== activeId;
+    }
   }
-
-  // 1. Soft-faded pastel map hero with floating brand-logo pins
-  const mapCanvas = h(
-    'div',
-    { class: 'shop-map-canvas' },
-    h('img', { class: 'shop-map-img', src: 'maps/supermarkets-map.webp', alt: 'Map of supermarkets near PolyU and Hung Hom', decoding: 'async' }),
-    h('div', { class: 'shop-map-fade', 'aria-hidden': 'true' }),
-  );
 
   for (const entry of mapEntries) {
     const parts = rowParts(entry, shared);
     const place = parts.link ? view.maps.places?.[parts.link.href] : null;
     if (!place) continue;
     const pos = projectSupermarketPin(place.lat, place.lng, entry.id);
-    const pinIcon = parts.logo
-      ? renderLogo(parts.logo, 'shop-pin-logo')
-      : h('span', { class: 'shop-pin-logo shop-pin-blank' }, menuIcon('shop'));
+
     const pinBtn = h(
       'button',
       {
         type: 'button',
-        class: 'shop-map-pin',
+        class: 'masjid-map-pin shop-teardrop-pin',
         'aria-label': entry.name,
+        'aria-expanded': 'false',
         title: entry.name,
         style: `left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%`,
       },
-      h('span', { class: 'shop-pin-face' }, pinIcon),
+      supermarketPinNode(entry, parts.logo),
     );
-    pinBtn.addEventListener('click', () => {
+    pinBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
       selectStore(entry.id);
-      listRows.get(entry.id)?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
     });
     mapPins.set(entry.id, pinBtn);
     mapCanvas.append(pinBtn);
-  }
 
-  mapCanvas.append(h('span', { class: 'shop-map-credit' }, 'Map © Esri, OpenStreetMap contributors'));
-
-  // 2. Clean borderless store list directly under the map
-  const listWrap = h('div', { class: 'shop-flat-list' });
-  for (const entry of mapEntries) {
-    const parts = rowParts(entry, shared);
     const branchMatch = entry.name.match(/^(.+?)\s*\(([^)]+)\)$/);
     const titleText = branchMatch ? branchMatch[1] : entry.name;
-    const subText = branchMatch ? branchMatch[2] : parts.summary;
-    const logoNode = parts.logo
-      ? renderLogo(parts.logo, 'shop-logo')
-      : h('span', { class: 'shop-logo shop-logo-blank' }, menuIcon('shop'));
+    const subText = SUPERMARKET_AREAS[entry.id] ?? (branchMatch ? branchMatch[2] : parts.summary);
 
-    const item = h(
-      'div',
-      { class: 'shop-flat-item', id: `entry-${entry.id}`, 'data-entry-id': entry.id },
-      h(
-        'button',
-        { type: 'button', class: 'shop-flat-select' },
-        logoNode,
-        h(
-          'span',
-          { class: 'shop-meta' },
-          h('h3', { class: 'row-name' }, titleText, branchMatch ? h('span', { class: 'visually-hidden' }, ` (${branchMatch[2]})`) : null),
-          subText ? h('span', { class: 'row-summary' }, subText) : null,
-        ),
-      ),
-      parts.link ? renderLink(parts.link, { pill: true, lightPill: true, compact: true }) : null,
+    const closeBtn = h(
+      'button',
+      { type: 'button', class: 'masjid-popup-close', 'aria-label': `Close ${entry.name}` },
+      '×',
     );
-    item.querySelector('.shop-flat-select').addEventListener('click', () => selectStore(entry.id));
-    listRows.set(entry.id, item);
-    listWrap.append(item);
+    closeBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      selectStore(null);
+    });
+
+    const popup = h(
+      'div',
+      {
+        class: 'masjid-map-popup shop-map-popup',
+        id: `entry-${entry.id}`,
+        'data-entry-id': entry.id,
+        role: 'dialog',
+        'aria-label': entry.name,
+        hidden: true,
+      },
+      h(
+        'div',
+        { class: 'masjid-popup-head' },
+        h(
+          'div',
+          { class: 'shop-popup-title-row' },
+          parts.logo ? renderLogo(parts.logo, 'shop-popup-logo') : null,
+          h(
+            'div',
+            { class: 'masjid-popup-titles' },
+            h('h3', { class: 'masjid-popup-name' }, titleText, branchMatch ? h('span', { class: 'visually-hidden' }, ` (${branchMatch[2]})`) : null),
+            subText ? h('p', { class: 'masjid-popup-sub' }, subText) : null,
+          ),
+        ),
+        closeBtn,
+      ),
+      parts.link
+        ? h(
+            'a',
+            { class: 'masjid-popup-cta', href: parts.link.href, rel: 'noopener', target: '_blank' },
+            googleMapsLogo(),
+            'Open Google Maps',
+            h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+          )
+        : null,
+    );
+    popup.addEventListener('click', (event) => event.stopPropagation());
+    popups.set(entry.id, popup);
+    mapCanvas.append(popup);
   }
 
-  const group = h('section', { class: 'group shop-map-screen' }, mapCanvas);
-  if (shared.length) group.append(renderShared(shared));
-  if (legend) group.append(legend);
-  group.append(listWrap);
-  for (const info of infoBlocks) group.append(renderInfoCard(info, `entry-${info.id}`, null));
+  mapCanvas.addEventListener('click', () => {
+    if (activeId) selectStore(null);
+  });
+  document.addEventListener('click', (event) => {
+    if (!activeId) return;
+    const activePopup = popups.get(activeId);
+    const activePin = mapPins.get(activeId);
+    if (activePopup?.contains(event.target) || activePin?.contains(event.target)) return;
+    selectStore(null);
+  });
+  mapCanvas.append(h('span', { class: 'shop-map-credit' }, 'Map © Esri, OpenStreetMap contributors'));
+
+  const group = h('section', { class: 'group shop-map-screen' }, header, mapCanvas, tipsOverlay);
   return group;
 }
 
@@ -466,9 +903,40 @@ function entriesIn(...blockLists) {
   return blockLists.flat().filter((b) => b.type === 'entry');
 }
 
-function renderGroup(screenId, blocks, subsection, rows, { foodCards = false, prayerCards = false, shopCards = false } = {}) {
+function renderGroup(screenId, blocks, subsection, rows, { foodCards = false, campusFoodCards = false, prayerCards = false, shopCards = false } = {}) {
   const shared = sharedFacts(entriesIn(blocks));
-  const group = h('section', { class: 'group' });
+  const group = h('section', { class: campusFoodCards ? 'group group-campus-food' : 'group' });
+
+  // Unified emerald-header ticket cards for Campus Prayer Rooms and Hall Prayer Rooms.
+  const entries = entriesIn(blocks);
+  const isCampusTicket = prayerCards && subsection && entries.length > 0 && entries.every((e) => e.id === 'z302a' || e.id === 'pq502a');
+  const isHallTicket = prayerCards && subsection && entries.length > 0 && entries.every((e) => e.id === 'hung-hom-halls' || e.id === 'homantin-halls');
+  if (isCampusTicket || isHallTicket) {
+    const id = `group-${subsection.id}`;
+    group.setAttribute('aria-labelledby', id);
+    const titleText = isCampusTicket ? 'Campus Prayer Rooms' : subsection.title;
+    group.append(renderPrayerTicketCard(titleText, id, entries));
+    return group;
+  }
+
+  // Interactive off-white/cream map with clickable masjid pins for Nearest Masjid.
+  const isMasjidMap = prayerCards && subsection && /\bmasjid\b/i.test(subsection.title) && entries.some((e) => rowParts(e).link?.map);
+  if (isMasjidMap && entries.length > 0) {
+    const id = `group-${subsection.id}`;
+    group.setAttribute('aria-labelledby', id);
+    group.append(h('h2', { class: 'group-title', id }, subsection.title));
+    group.append(renderMasjidMap(entries));
+    return group;
+  }
+
+  // Athan Plus app sits directly below the Nearest Masjid map with no separate heading.
+  const isMosqueApp = prayerCards && subsection && entries.length === 1 && entries[0].id === 'athan-plus';
+  if (isMosqueApp) {
+    group.classList.add('group-masjid-app');
+    group.append(renderMasjidAppCard(entries[0]));
+    return group;
+  }
+
   if (subsection) {
     const id = `group-${subsection.id}`;
     group.setAttribute('aria-labelledby', id);
@@ -497,7 +965,7 @@ function renderGroup(screenId, blocks, subsection, rows, { foodCards = false, pr
       group.append(row);
       continue;
     }
-    const node = renderEntry(block, { shared, routable: true, logoSlot, foodCard: foodCards, prayerCard: prayerCards, shopCard: shopCards });
+    const node = renderEntry(block, { shared, routable: true, logoSlot, foodCard: foodCards, campusFoodCard: campusFoodCards, prayerCard: prayerCards, shopCard: shopCards });
     const row = node.matches('details') ? node : node.querySelector(':scope > details.row');
     if (row) {
       rows.set(block.id, row);
@@ -505,9 +973,356 @@ function renderGroup(screenId, blocks, subsection, rows, { foodCards = false, pr
     }
     group.append(node);
   }
-  const credits = collectPhotoCredits(entriesIn(blocks));
+  const credits = campusFoodCards ? null : collectPhotoCredits(entriesIn(blocks));
   if (credits) group.append(h('p', { class: 'photo-credits' }, credits));
   return group;
+}
+
+const MASJID_MAP_BOUNDS = { north: 22.3130, south: 22.2995, west: 114.1750, east: 114.1928 };
+const MASJID_LANDMARKS = [
+  { id: 'homantin-halls', label: 'Homantin Halls', lat: 22.3095, lng: 114.1841, src: 'maps/landmarks/homantin-halls.webp', cls: 'masjid-lm-homantin' },
+  { id: 'polyu-campus', label: 'PolyU Campus', lat: 22.3052, lng: 114.1794, src: 'maps/landmarks/polyu-campus.webp', cls: 'masjid-lm-campus' },
+  { id: 'hunghom-halls', label: 'Hung Hom Halls', lat: 22.3039, lng: 114.1852, src: 'maps/landmarks/hunghom-halls.webp', cls: 'masjid-lm-hunghom' },
+  { id: 'hotel-icon', label: 'Hotel ICON', lat: 22.30075, lng: 114.17965, src: 'maps/landmarks/hotel-icon.webp', cls: 'masjid-lm-icon' },
+];
+
+function projectMasjidPoint(lat, lng) {
+  const b = MASJID_MAP_BOUNDS;
+  const x = ((lng - b.west) / (b.east - b.west)) * 100;
+  const rad = (deg) => (deg * Math.PI) / 180;
+  const merc = (deg) => Math.log(Math.tan(Math.PI / 4 + rad(deg) / 2));
+  const y = ((merc(b.north) - merc(lat)) / (merc(b.north) - merc(b.south))) * 100;
+  return { x: Math.max(8, Math.min(92, x)), y: Math.max(12, Math.min(93, y)) };
+}
+
+function renderMasjidMap(entries) {
+  const canvas = h(
+    'div',
+    { class: 'masjid-map-canvas' },
+    h('img', {
+      class: 'shop-map-img',
+      src: 'maps/masjid-map.webp',
+      alt: 'Map showing PolyU Campus, Homantin Halls, Hung Hom Halls, Hotel ICON, and nearby masajids',
+      decoding: 'async',
+    }),
+  );
+
+  // 3D isometric PolyU landmark miniatures for spatial distance context
+  for (const lm of MASJID_LANDMARKS) {
+    const pos = projectMasjidPoint(lm.lat, lm.lng);
+    canvas.append(
+      h(
+        'div',
+        {
+          class: `masjid-landmark ${lm.cls}`,
+          style: `left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%`,
+          'aria-hidden': 'true',
+        },
+        h('img', { class: 'masjid-landmark-img', src: lm.src, alt: '', decoding: 'async' }),
+        h('span', { class: 'masjid-landmark-label' }, lm.label),
+      ),
+    );
+  }
+
+  const pins = new Map();
+  const popups = new Map();
+  let activeId = null;
+
+  function selectMasjid(id) {
+    activeId = activeId === id ? null : id;
+    for (const [key, pin] of pins) {
+      const isActive = key === activeId;
+      pin.classList.toggle('active', isActive);
+      pin.setAttribute('aria-expanded', String(isActive));
+    }
+    for (const [key, popup] of popups) {
+      popup.hidden = key !== activeId;
+    }
+  }
+
+  for (const entry of entries) {
+    const parts = rowParts(entry);
+    const place = parts.link ? view.maps.places?.[parts.link.href] : null;
+    const pos = place ? projectMasjidPoint(place.lat, place.lng) : { x: 50, y: 45 };
+
+    const pinBtn = h(
+      'button',
+      {
+        type: 'button',
+        class: 'masjid-map-pin',
+        'aria-label': entry.name,
+        'aria-expanded': 'false',
+        title: entry.name,
+        style: `left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%`,
+      },
+      masjidPinIcon(entry.id),
+    );
+    pinBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      selectMasjid(entry.id);
+    });
+    pins.set(entry.id, pinBtn);
+    canvas.append(pinBtn);
+
+    const closeBtn = h(
+      'button',
+      { type: 'button', class: 'masjid-popup-close', 'aria-label': `Close ${entry.name}` },
+      '×',
+    );
+    closeBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      selectMasjid(null);
+    });
+
+    const popup = h(
+      'div',
+      {
+        class: 'masjid-map-popup',
+        id: `entry-${entry.id}`,
+        'data-entry-id': entry.id,
+        role: 'dialog',
+        'aria-label': entry.name,
+        hidden: true,
+      },
+      h(
+        'div',
+        { class: 'masjid-popup-head' },
+        h(
+          'div',
+          { class: 'masjid-popup-titles' },
+          h('h3', { class: 'masjid-popup-name' }, entry.name),
+          parts.summary ? h('p', { class: 'masjid-popup-sub' }, parts.summary) : null,
+        ),
+        closeBtn,
+      ),
+      parts.link
+        ? h(
+            'a',
+            {
+              class: 'masjid-popup-cta',
+              href: parts.link.href,
+              target: '_blank',
+              rel: 'noopener',
+            },
+            googleMapsLogo(),
+            h('span', {}, 'Open Google Maps'),
+            h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+          )
+        : null,
+    );
+    popup.addEventListener('click', (event) => event.stopPropagation());
+    popups.set(entry.id, popup);
+    canvas.append(popup);
+  }
+
+  canvas.addEventListener('click', () => {
+    if (activeId) selectMasjid(null);
+  });
+  document.addEventListener('click', (event) => {
+    if (!activeId) return;
+    const activePopup = popups.get(activeId);
+    const activePin = pins.get(activeId);
+    if (activePopup?.contains(event.target) || activePin?.contains(event.target)) return;
+    selectMasjid(null);
+  });
+  canvas.append(h('span', { class: 'shop-map-credit' }, 'Map © Esri, OpenStreetMap contributors'));
+  return canvas;
+}
+
+function masjidPinIcon(id = 'default') {
+  const gradId = `masjid-pin-grad-${id}`;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'masjid-pin-svg');
+  svg.setAttribute('viewBox', '0 0 48 60');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const grad = document.createElementNS(SVG_NS, 'linearGradient');
+  grad.setAttribute('id', gradId);
+  grad.setAttribute('x1', '0');
+  grad.setAttribute('y1', '0');
+  grad.setAttribute('x2', '0');
+  grad.setAttribute('y2', '1');
+  for (const [offset, color] of [
+    ['0%', '#34D399'],
+    ['52%', '#10B981'],
+    ['100%', '#0D7A5F'],
+  ]) {
+    const stop = document.createElementNS(SVG_NS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    grad.append(stop);
+  }
+  defs.append(grad);
+  svg.append(defs);
+
+  // White outer pin shell with curved downward tail
+  const shell = document.createElementNS(SVG_NS, 'path');
+  shell.setAttribute('class', 'masjid-pin-shell');
+  shell.setAttribute('fill', '#FFFFFF');
+  shell.setAttribute(
+    'd',
+    'M24 2C12.4 2 3 11.4 3 23c0 9.8 6.7 18 15.8 20.3 2.4.6 4 2.5 5.2 5.5 1.2-3 2.8-4.9 5.2-5.5C38.3 41 45 32.8 45 23 45 11.4 35.6 2 24 2Z',
+  );
+  svg.append(shell);
+
+  // Vibrant green gradient inner circle
+  const disc = document.createElementNS(SVG_NS, 'circle');
+  disc.setAttribute('class', 'masjid-pin-disc');
+  disc.setAttribute('cx', '24');
+  disc.setAttribute('cy', '23');
+  disc.setAttribute('r', '17.4');
+  disc.setAttribute('fill', `url(#${gradId})`);
+  svg.append(disc);
+
+  // Exact white mosque silhouette (minaret cap + spire, minaret shaft, pointed dome, arched base)
+  const logo = document.createElementNS(SVG_NS, 'g');
+  logo.setAttribute('fill', '#FFFFFF');
+  const shapes = [
+    // Minaret cap + finial spire (left top)
+    'M15.4 13.4c.38 0 .7.31.7.7v1.15c1.15.36 2 1.44 2 2.72v1.13c0 .33-.27.6-.6.6h-4.2c-.33 0-.6-.27-.6-.6v-1.13c0-1.28.85-2.36 2-2.72V14.1c0-.39.32-.7.7-.7Z',
+    // Minaret shaft (left bottom, clean gap below cap)
+    'M13.3 21.1h4.2c.33 0 .6.27.6.6v9.8c0 .33-.27.6-.6.6h-4.2c-.33 0-.6-.27-.6-.6v-9.8c0-.33.27-.6.6-.6Z',
+    // Pointed onion dome (right top)
+    'M27.3 15.2c1.9 1.9 5.9 4.1 5.9 7.5 0 .45-.36.8-.8.8H22.2c-.44 0-.8-.35-.8-.8 0-3.4 4-5.6 5.9-7.5Z',
+    // Arched mosque base (right bottom, clean gap below dome)
+    'M21.8 25h11c1.1 0 2 .9 2 2v4.5c0 .33-.27.6-.6.6h-4.1v-2.7c0-1.55-1.25-2.8-2.8-2.8s-2.8 1.25-2.8 2.8v2.7h-4.1c-.33 0-.6-.27-.6-.6V27c0-1.1.9-2 2-2Z',
+  ];
+  for (const d of shapes) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    logo.append(p);
+  }
+  svg.append(logo);
+
+  // Anchor dot right beneath the pin tip
+  const dotRing = document.createElementNS(SVG_NS, 'circle');
+  dotRing.setAttribute('cx', '24');
+  dotRing.setAttribute('cy', '54.5');
+  dotRing.setAttribute('r', '4.2');
+  dotRing.setAttribute('fill', '#FFFFFF');
+  const dotCore = document.createElementNS(SVG_NS, 'circle');
+  dotCore.setAttribute('class', 'masjid-pin-dot');
+  dotCore.setAttribute('cx', '24');
+  dotCore.setAttribute('cy', '54.5');
+  dotCore.setAttribute('r', '2.35');
+  dotCore.setAttribute('fill', '#0D7A5F');
+  svg.append(dotRing, dotCore);
+
+  return svg;
+}
+
+function renderMasjidAppCard(entry) {
+  const { link, logo } = rowParts(entry);
+  return h(
+    'div',
+    { class: 'masjid-app-wrap', id: `entry-${entry.id}`, 'data-entry-id': entry.id },
+    h('p', { class: 'masjid-app-caption' }, 'You can find more masajids and their live prayer timings here'),
+    h(
+      'div',
+      { class: 'masjid-app-card' },
+      h(
+        'div',
+        { class: 'masjid-app-identity' },
+        logo ? renderLogo(logo, 'masjid-app-logo') : null,
+        h('h3', { class: 'masjid-app-name' }, entry.name),
+      ),
+      link
+        ? h(
+            'a',
+            {
+              class: 'prayer-ticket-cta',
+              href: link.href,
+              target: '_blank',
+              rel: 'noopener',
+            },
+            googlePlayLogo(),
+            h('span', {}, 'Google Play'),
+            exploreArrow(),
+            h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+          )
+        : null,
+    ),
+  );
+}
+
+function googlePlayLogo() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'masjid-play-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const paths = [
+    ['#4285F4', 'M3.6 2.4c-.36.38-.6.96-.6 1.72v15.76c0 .76.24 1.34.6 1.72l.1.09 8.83-8.83v-.21L3.7 2.31l-.1.09z'],
+    ['#34A853', 'M15.47 15.8l-2.94-2.94v-.21l2.94-2.94.07.04 3.49 1.98c1 .57 1 1.5 0 2.07l-3.49 1.98-.07.02z'],
+    ['#FBBC04', 'M15.54 15.76l-3.01-3.01L3.6 21.68c.33.35.88.39 1.5.04l10.44-5.96z'],
+    ['#EA4335', 'M15.54 9.75L5.1 3.79c-.62-.35-1.17-.31-1.5.04l8.93 8.93 3.01-3.01z'],
+  ];
+  for (const [fill, d] of paths) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('fill', fill);
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
+}
+
+function renderPrayerTicketCard(heading, headingId, entries, { accessNote = null } = {}) {
+  const header = h(
+    'div',
+    { class: 'prayer-ticket-header' },
+    h('h2', { class: 'prayer-ticket-heading', id: headingId }, heading),
+    accessNote ? h('span', { class: 'prayer-ticket-access' }, accessNote) : null,
+  );
+
+  const body = h('div', { class: 'prayer-ticket-body' });
+  entries.forEach((entry, index) => {
+    const parts = rowParts(entry);
+    const hasJummah = parts.prayers?.jummah === true;
+    const detailLine = parts.prayers?.held?.length ? parts.prayers.held.join(' · ') : parts.summary;
+
+    if (index > 0) {
+      body.append(h('div', { class: 'prayer-ticket-divider', 'aria-hidden': 'true' }));
+    }
+
+    const topRow = h(
+      'div',
+      { class: 'prayer-ticket-top' },
+      h('h3', { class: 'prayer-ticket-name' }, entry.name),
+      hasJummah ? h('span', { class: 'prayer-ticket-jummah' }, 'Jummah held here') : null,
+    );
+
+    const footer =
+      detailLine || parts.link
+        ? h(
+            'div',
+            { class: parts.link ? 'prayer-ticket-footer' : 'prayer-ticket-footer prayer-ticket-footer-text' },
+            detailLine ? h('p', { class: 'prayer-ticket-prayers' }, detailLine) : null,
+            parts.link
+              ? h(
+                  'a',
+                  {
+                    class: 'prayer-ticket-cta',
+                    href: parts.link.href,
+                    target: '_blank',
+                    rel: 'noopener',
+                  },
+                  parts.link.whatsapp
+                    ? h('img', { class: 'link-icon prayer-ticket-wa', src: 'icons/whatsapp.svg', alt: '', width: '13', height: '13', decoding: 'async' })
+                    : null,
+                  h('span', {}, 'Prayer timings'),
+                  exploreArrow(),
+                  h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+                )
+              : null,
+          )
+        : null;
+
+    body.append(
+      h('div', { class: 'prayer-ticket-slot', id: `entry-${entry.id}`, 'data-entry-id': entry.id }, topRow, footer),
+    );
+  });
+
+  return h('div', { class: 'prayer-ticket' }, header, body);
 }
 
 const VENUE_PHOTO_CREDITS = {
@@ -808,13 +1623,185 @@ function renderRuns(runs) {
   });
 }
 
+function campusFoodPlaceholderIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'campus-food-placeholder-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.6');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const rect = document.createElementNS(SVG_NS, 'rect');
+  rect.setAttribute('x', '3');
+  rect.setAttribute('y', '4');
+  rect.setAttribute('width', '18');
+  rect.setAttribute('height', '16');
+  rect.setAttribute('rx', '3');
+  const sun = document.createElementNS(SVG_NS, 'circle');
+  sun.setAttribute('cx', '8.5');
+  sun.setAttribute('cy', '9.5');
+  sun.setAttribute('r', '1.5');
+  const hills = document.createElementNS(SVG_NS, 'path');
+  hills.setAttribute('d', 'M21 15.5l-4.5-4.5a1.5 1.5 0 0 0-2.12 0L6 19.5');
+  svg.append(rect, sun, hills);
+  return svg;
+}
+
+const CAMPUS_FOOD_THUMBS = {
+  'halal-by-the-forest': 'venue-photos/halal-by-the-forest.webp',
+  'va-student-canteen': 'venue-photos/the-forest-va-student-canteen.webp',
+  'pacific-coffee': 'venue-photos/pacific-coffee.webp',
+  '7-eleven': 'venue-photos/7-eleven.webp',
+  'student-canteen': 'venue-photos/hung-hom-halls-canteen.webp',
+  'vending-machine': 'venue-photos/homantin-halls-vending-machine.webp',
+};
+
 // A row in a screen (routable, with shared facts hidden) or in search results
 // (self-contained, labelled with its heading).
-function renderEntry(entry, { shared = [], routable = false, context = null, logoSlot = false, foodCard = false, prayerCard = false, shopCard = false } = {}) {
+function renderEntry(entry, { shared = [], routable = false, context = null, logoSlot = false, foodCard = false, campusFoodCard = false, prayerCard = false, shopCard = false } = {}) {
   const id = routable ? `entry-${entry.id}` : null;
   if (isInfoCard(entry)) return renderInfoCard(entry, id, context, { prayerCard });
 
   const parts = rowParts(entry, shared);
+
+  // Horizontal boxless Keeta/Foodpanda row with raised square photo/logo for Campus, Halls & Grocery Delivery.
+  if (campusFoodCard) {
+    const thumbPhoto = entry.id === 'campus-vending-machine' && parts.photo
+      ? parts.photo
+      : CAMPUS_FOOD_THUMBS[entry.id]
+        ? { src: CAMPUS_FOOD_THUMBS[entry.id], alt: `Photo of ${entry.name}` }
+        : parts.logo
+          ? { src: parts.logo.src, alt: `${entry.name} logo` }
+          : null;
+    const thumb = thumbPhoto
+      ? h(
+          'div',
+          { class: 'campus-food-thumb campus-food-thumb-photo', 'data-photo-slot': entry.id },
+          h('img', { class: 'campus-food-thumb-img', src: thumbPhoto.src, alt: thumbPhoto.alt, loading: 'lazy', decoding: 'async' }),
+        )
+      : h(
+          'div',
+          { class: 'campus-food-thumb campus-food-thumb-placeholder', 'data-photo-slot': entry.id, 'aria-hidden': 'true' },
+          campusFoodPlaceholderIcon(),
+        );
+    const isDeliveryRow = Boolean(parts.link?.whatsapp || parts.website);
+    const top = h(
+      'div',
+      { class: 'campus-food-top' },
+      h('h3', { class: 'row-name' }, entry.name),
+      !isDeliveryRow && parts.status ? renderStatus(parts.status, { iconOnly: true, soft: true }) : null,
+    );
+    const descNodes = [];
+    if (isDeliveryRow && parts.summary) {
+      descNodes.push(h('p', { class: 'campus-food-desc' }, parts.summary));
+    }
+    if (parts.chips.length) {
+      descNodes.push(h('p', { class: 'campus-food-desc campus-food-tag' }, parts.chips.map((c) => c.text).join(' · ')));
+    }
+    if (parts.warnings.length) {
+      descNodes.push(h('p', { class: 'campus-food-desc' }, parts.warnings[0]));
+    }
+    if (isDeliveryRow) {
+      const waBtn = parts.link
+        ? h(
+            'a',
+            { class: 'campus-food-action delivery-wa-btn', href: parts.link.href, target: '_blank', rel: 'noopener' },
+            parts.link.whatsapp
+              ? h('img', { class: 'delivery-wa-icon', src: 'icons/whatsapp.svg', alt: '', width: '13', height: '13', decoding: 'async' })
+              : null,
+            'WhatsApp ↗',
+            h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+          )
+        : null;
+      const webHref = parts.website;
+      let webLink = null;
+      if (webHref) {
+        const globe = svgIcon('tips-link-globe', [
+          'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',
+          'M3.6 9h16.8',
+          'M3.6 15h16.8',
+          'M12 3a14 14 0 0 1 0 18',
+          'M12 3a14 14 0 0 0 0 18',
+        ]);
+        globe.setAttribute('stroke-width', '1.9');
+        webLink = h(
+          'a',
+          { class: 'tips-card-link', href: webHref, target: '_blank', rel: 'noopener' },
+          globe,
+          'Website ↗',
+          h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+        );
+      }
+      const foot = h('div', { class: 'campus-food-foot delivery-foot' }, waBtn, webLink);
+      return h('div', { class: 'row row-flat row-campus-food', id, 'data-entry-id': entry.id }, h('div', { class: 'row-head campus-food-head' }, thumb, h('div', { class: 'campus-food-content' }, top, ...descNodes, foot)));
+    }
+    const bodyPhoto = thumbPhoto === parts.photo ? null : parts.photo;
+    const chevron = svgIcon('campus-food-chevron', ['M6 9l6 6 6-6']);
+    chevron.setAttribute('stroke-width', '2.4');
+    const hasBody = Boolean(bodyPhoto || parts.facts.length || (parts.link && !parts.link.onRow) || parts.copyAddress);
+    const actionBtn = parts.expandable && hasBody
+      ? h('span', { class: 'campus-food-action campus-food-menu-btn', 'aria-hidden': 'true' }, bodyPhoto ? 'Halal menu' : 'Details', chevron)
+      : null;
+    const foot = h(
+      'div',
+      { class: 'campus-food-foot' },
+      parts.summary ? h('span', { class: 'row-summary campus-food-where' }, parts.summary) : h('span', { class: 'campus-food-where' }),
+      actionBtn,
+    );
+    const head = [thumb, h('div', { class: 'campus-food-content' }, top, ...descNodes, foot)];
+    if (!parts.expandable || !hasBody) {
+      return h('div', { class: 'row row-flat row-campus-food', id, 'data-entry-id': entry.id }, h('div', { class: 'row-head campus-food-head' }, ...head));
+    }
+    const body = h('div', { class: 'row-body campus-food-body' });
+    if (bodyPhoto) body.append(h('img', { class: 'row-photo-large campus-food-menu-img', src: bodyPhoto.src, alt: bodyPhoto.alt, loading: 'lazy', decoding: 'async' }));
+    if (parts.facts.length) {
+      body.append(h('dl', { class: 'facts' }, ...parts.facts.map((f) => h('div', { class: 'fact' }, h('dt', {}, f.label), h('dd', {}, f.value)))));
+    }
+    if (parts.link && !parts.link.onRow) body.append(renderLink(parts.link, { pill: true, lightPill: true }));
+    if (parts.copyAddress) body.append(renderCopyButton(parts.copyAddress));
+    const summaryEl = h('summary', { class: 'row-head campus-food-head' }, ...head);
+    const detailsEl = h('details', { class: 'row row-campus-food', id, 'data-entry-id': entry.id }, summaryEl, body);
+
+    // Smooth slide-down / slide-up animation for the menu photo reveal.
+    let anim = null;
+    summaryEl.addEventListener('click', (ev) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      ev.preventDefault();
+      if (anim) anim.cancel();
+      if (detailsEl.open) {
+        detailsEl.classList.add('is-closing');
+        const startH = body.offsetHeight;
+        anim = body.animate(
+          [
+            { height: `${startH}px`, opacity: 1, transform: 'translateY(0)' },
+            { height: '0px', opacity: 0, transform: 'translateY(-8px)' },
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+        );
+        anim.onfinish = () => {
+          detailsEl.open = false;
+          detailsEl.classList.remove('is-closing');
+          anim = null;
+        };
+      } else {
+        detailsEl.open = true;
+        const targetH = body.scrollHeight;
+        anim = body.animate(
+          [
+            { height: '0px', opacity: 0, transform: 'translateY(-8px)' },
+            { height: `${targetH}px`, opacity: 1, transform: 'translateY(0)' },
+          ],
+          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+        anim.onfinish = () => {
+          anim = null;
+        };
+      }
+    });
+    return detailsEl;
+  }
 
   // Option 2 Crisp White Card for Supermarkets, Home Kitchens & Grocery Delivery:
   // single horizontal row — [ Logo ] [ Name / Subtitle ] ... [ Compact Brand Pill ↗ ]
@@ -886,6 +1873,32 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
   }
   // A labelled link stays on the card, below the part that opens.
   return h('div', { class: 'row-card' }, row, h('div', { class: 'row-link' }, renderLink(parts.link)));
+}
+
+function googleMapsLogo() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'masjid-maps-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const paths = [
+    ['#1A73E8', 'M12 2.2c-2.3 0-4.38.94-5.88 2.46l4.03 3.38A2.86 2.86 0 0 1 12 7.36c1.58 0 2.86 1.28 2.86 2.86 0 .7-.25 1.34-.67 1.84l4.02 3.38A8.16 8.16 0 0 0 20.2 10.4C20.2 5.87 16.53 2.2 12 2.2z'],
+    ['#EA4335', 'M6.12 4.66A8.16 8.16 0 0 0 3.8 10.4c0 1.94.68 3.72 1.81 5.13l4.54-3.82a2.85 2.85 0 0 1-.82-2c0-.66.22-1.26.6-1.74L6.12 4.66z'],
+    ['#FBBC04', 'M5.61 15.53c1.03 1.3 2.13 2.38 3.12 3.63l5.46-4.6a2.86 2.86 0 0 1-4.04-2.85l-4.54 3.82z'],
+    ['#34A853', 'M8.73 19.16c1.1 1.39 2.02 2.9 2.66 4.18.25.5.97.5 1.22 0 .92-1.84 2.42-3.92 4.13-5.95.55-.65 1.04-1.28 1.47-1.95l-4.02-3.38-5.46 7.1z'],
+  ];
+  for (const [fill, d] of paths) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('fill', fill);
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  const hole = document.createElementNS(SVG_NS, 'circle');
+  hole.setAttribute('cx', '12');
+  hole.setAttribute('cy', '10.22');
+  hole.setAttribute('r', '2.2');
+  hole.setAttribute('fill', '#FFFFFF');
+  svg.append(hole);
+  return svg;
 }
 
 function renderMihrabArch() {
@@ -994,9 +2007,71 @@ function renderLogo({ src }, className) {
 }
 
 // A distinct icon and word inside a pill badge: the word carries the meaning,
-// so colour is never alone.
-function renderStatus(status) {
-  return h('span', { class: `status status-${status.key}` }, statusIcon(status.key), h('span', { class: 'visually-hidden' }, 'Halal status: '), status.label);
+// so colour is never alone. When iconOnly is true, the full legend sits visibly
+// above the list and the label remains accessible to screen readers.
+function renderStatus(status, { iconOnly = false, soft = false } = {}) {
+  const icon = soft ? softStatusIcon(status.key) : statusIcon(status.key);
+  const softClass = soft ? ' status-soft' : '';
+  if (iconOnly) {
+    return h(
+      'span',
+      { class: `status status-${status.key}${softClass} status-icon-only`, title: `${status.label} — ${status.meaning}` },
+      icon,
+      h('span', { class: 'visually-hidden' }, `Halal status: ${status.label}`),
+    );
+  }
+  return h('span', { class: `status status-${status.key}${softClass}` }, icon, h('span', { class: 'visually-hidden' }, 'Halal status: '), status.label);
+}
+
+function softStatusIcon(key) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'status-icon');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.85');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  if (key === 'certified') {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', '10');
+    circle.setAttribute('cy', '10');
+    circle.setAttribute('r', '7.75');
+    const check = document.createElementNS(SVG_NS, 'path');
+    check.setAttribute('d', 'M6.8 10.2l2.2 2.2 4.4-4.6');
+    svg.append(circle, check);
+    return svg;
+  }
+  if (key === 'certified-section') {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', '10');
+    circle.setAttribute('cy', '10');
+    circle.setAttribute('r', '7.75');
+    const half = document.createElementNS(SVG_NS, 'path');
+    half.setAttribute('d', 'M10 2.25a7.75 7.75 0 0 1 0 15.5Z');
+    half.setAttribute('fill', 'currentColor');
+    half.setAttribute('stroke', 'none');
+    svg.append(circle, half);
+    return svg;
+  }
+  if (key === 'check-packaging') {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', '10');
+    circle.setAttribute('cy', '10');
+    circle.setAttribute('r', '7.75');
+    const mark = document.createElementNS(SVG_NS, 'path');
+    mark.setAttribute('d', 'M10 6.2v4.3M10 13.7h.01');
+    svg.append(circle, mark);
+    return svg;
+  }
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('cx', '10');
+  circle.setAttribute('cy', '10');
+  circle.setAttribute('r', '7.25');
+  if (key === 'none') circle.setAttribute('stroke-dasharray', '3 2.5');
+  svg.append(circle);
+  return svg;
 }
 
 function statusIcon(key) {
@@ -1344,6 +2419,24 @@ function renderCopyButton(address) {
   return button;
 }
 
+function renderInlineLegend(entries) {
+  const used = new Map();
+  for (const entry of entries) {
+    const status = statusOf(entry);
+    if (status) used.set(status.key, status);
+  }
+  if (!used.size) return null;
+
+  const strip = h('div', { class: 'legend-inline', role: 'list', 'aria-label': 'What the halal labels mean' });
+  for (const key of [...Object.keys(STATUS_LABELS), 'none']) {
+    const status = used.get(key);
+    if (status) {
+      strip.append(h('span', { class: 'legend-inline-item', role: 'listitem', title: status.meaning }, renderStatus(status, { soft: true })));
+    }
+  }
+  return strip;
+}
+
 function renderLegend(entries) {
   const used = new Map();
   for (const entry of entries) {
@@ -1438,9 +2531,11 @@ function route() {
 
 function showScreen(screenId, first) {
   const leaving = view.current.screen;
+  const old = !first && leaving ? view.screens.get(leaving) : null;
+  const oldNode = !first ? (old?.node ?? view.home.node) : null;
+  const isGoingBack = !first && Boolean(leaving) && (screenId === null || parentScreen(leaving) === screenId);
   let scroll = 0;
   if (!first) {
-    const old = leaving ? view.screens.get(leaving) : null;
     if (screenId && parentScreen(screenId) === leaving) {
       // Tapped in: remember where the screen behind was scrolled.
       view.scroll.set(leaving, window.scrollY);
@@ -1452,11 +2547,115 @@ function showScreen(screenId, first) {
     }
     view.current = { screen: screenId, entry: null };
     if (old) for (const row of old.rows.values()) row.open = false;
-    (old?.node ?? view.home.node).hidden = true;
+    // Cancel any leftover back-leave animation on all views before transitioning
+    if (oldNode && (!isGoingBack || reducedMotion.matches)) {
+      oldNode.hidden = true;
+    }
   }
 
   const next = screenId ? view.screens.get(screenId) : null;
-  (next?.node ?? view.home.node).hidden = false;
+  const nextNode = next?.node ?? view.home.node;
+  if (nextNode._backAnim) {
+    nextNode._backAnim.cancel();
+    nextNode._backAnim = null;
+  }
+  nextNode.classList.remove('back-leaving-overlay');
+
+  const w3dShell = next?.node?.querySelector('.w3d-shell');
+  const isPrayerEnter = !isGoingBack && screenId === 'prayer-facilities' && next?.node && !first && !reducedMotion.matches;
+  const isFoodEnter = !isGoingBack && screenId === 'halal-food-groceries' && next?.node && !first && !reducedMotion.matches;
+  const isFoodSubEnter = !isGoingBack && Boolean(screenId?.startsWith('halal-food-groceries/')) && next?.node && !first && !reducedMotion.matches;
+  if (!isGoingBack && w3dShell && !first && !reducedMotion.matches) {
+    w3dShell.classList.remove('w3d-entered');
+    w3dShell.classList.add('w3d-entering');
+  }
+  if (isPrayerEnter) {
+    next.node.classList.remove('pf-entered');
+    next.node.classList.add('pf-entering');
+  }
+  if (isFoodEnter) {
+    next.node.classList.remove('hf-entered');
+    next.node.classList.add('hf-entering');
+  }
+  if (isFoodSubEnter) {
+    next.node.classList.remove('fsub-entered');
+    next.node.classList.add('fsub-entering');
+  }
+
+  nextNode.hidden = false;
+
+  // Sample 2: Soft Depth Zoom-Out when navigating Back
+  if (isGoingBack && oldNode && oldNode !== nextNode && !reducedMotion.matches) {
+    if (oldNode._backAnim) oldNode._backAnim.cancel();
+    oldNode.classList.add('back-leaving-overlay');
+    const leaveAnim = oldNode.animate(
+      [
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(0.94)' },
+      ],
+      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+    oldNode._backAnim = leaveAnim;
+    leaveAnim.onfinish = () => {
+      oldNode.hidden = true;
+      oldNode.classList.remove('back-leaving-overlay');
+      leaveAnim.cancel();
+      if (oldNode._backAnim === leaveAnim) oldNode._backAnim = null;
+    };
+
+    const enterAnim = nextNode.animate(
+      [
+        { opacity: 0, transform: 'scale(1.035)' },
+        { opacity: 1, transform: 'scale(1)' },
+      ],
+      { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+    nextNode._backAnim = enterAnim;
+    enterAnim.onfinish = () => {
+      if (nextNode._backAnim === enterAnim) nextNode._backAnim = null;
+    };
+  }
+
+  if (!isGoingBack && w3dShell && !first && !reducedMotion.matches) {
+    void w3dShell.offsetWidth;
+    requestAnimationFrame(() => {
+      w3dShell.classList.add('w3d-entered');
+    });
+    clearTimeout(w3dShell._enterTimer);
+    w3dShell._enterTimer = setTimeout(() => {
+      w3dShell.classList.remove('w3d-entering', 'w3d-entered');
+    }, 1220);
+  }
+  if (isPrayerEnter) {
+    void next.node.offsetWidth;
+    requestAnimationFrame(() => {
+      next.node.classList.add('pf-entered');
+    });
+    clearTimeout(next.node._enterTimer);
+    next.node._enterTimer = setTimeout(() => {
+      next.node.classList.remove('pf-entering', 'pf-entered');
+    }, 1300);
+  }
+  if (isFoodEnter) {
+    void next.node.offsetWidth;
+    requestAnimationFrame(() => {
+      next.node.classList.add('hf-entered');
+    });
+    clearTimeout(next.node._enterTimer);
+    next.node._enterTimer = setTimeout(() => {
+      next.node.classList.remove('hf-entering', 'hf-entered');
+    }, 950);
+  }
+  if (isFoodSubEnter) {
+    void next.node.offsetWidth;
+    requestAnimationFrame(() => {
+      next.node.classList.add('fsub-entered');
+    });
+    clearTimeout(next.node._enterTimer);
+    next.node._enterTimer = setTimeout(() => {
+      next.node.classList.remove('fsub-entering', 'fsub-entered');
+    }, 1100);
+  }
   alignStatuses(next?.node);
   backButton.hidden = !next;
   title.textContent = next ? next.title : view.meta.title;

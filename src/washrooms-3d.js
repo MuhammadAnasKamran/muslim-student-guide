@@ -1169,10 +1169,11 @@ export function renderWashrooms3D(entries) {
 
       const aspect = stageW / stageH;
       const fovDeg = 34;
+      const buildingX = stageW < 460 ? -1.48 : BUILDING_X;
       const tanHalfV = Math.tan(((fovDeg * Math.PI) / 180) * 0.5);
       const tanHalfH = tanHalfV * aspect;
       const neededZVert = (cylHeight * 0.5 + 1.25) / tanHalfV;
-      const neededZHoriz = (Math.abs(BUILDING_X) + CYL_RADIUS + 0.45) / tanHalfH;
+      const neededZHoriz = (Math.abs(buildingX) + CYL_RADIUS + 0.45) / tanHalfH;
       const camZ = Math.max(16.8, neededZVert, neededZHoriz);
 
       const proj = mat4Perspective(fovDeg, aspect, 0.1, 100);
@@ -1181,12 +1182,12 @@ export function renderWashrooms3D(entries) {
       gl.uniformMatrix4fv(loc.uViewProj, false, viewProj);
 
       // Update dynamic point lights (gliding floor glow + rotating P/F lobby light)
-      gl.uniform3fv(loc.uGlowPos, [BUILDING_X + CYL_RADIUS + 0.45, glowRingY, 0.65]);
-      const lobbyWorldX = BUILDING_X + Math.sin(rotY) * (CYL_RADIUS + 0.22);
+      gl.uniform3fv(loc.uGlowPos, [buildingX + CYL_RADIUS + 0.45, glowRingY, 0.65]);
+      const lobbyWorldX = buildingX + Math.sin(rotY) * (CYL_RADIUS + 0.22);
       const lobbyWorldZ = Math.cos(rotY) * (CYL_RADIUS + 0.22);
       gl.uniform3fv(loc.uLobbyPos, [lobbyWorldX, podiumY + 0.02, lobbyWorldZ]);
 
-      const buildingMat = mat4Multiply(mat4Translate(BUILDING_X, 0, 0), mat4RotateY(rotY));
+      const buildingMat = mat4Multiply(mat4Translate(buildingX, 0, 0), mat4RotateY(rotY));
 
       // Opaque meshes first (depth write ON)
       // 4a. Continuous PolyU Red-Brick Cylinder (bump-mapped)
@@ -1222,34 +1223,36 @@ export function renderWashrooms3D(entries) {
 
       // 4e. Frosted-White Underground Fade Shroud (below P/F) + Podium Ground Ring
       if (podiumIdx < floors.length - 1) {
-        drawMesh(meshes.ugShroud, mat4Translate(BUILDING_X, podiumLineY - meshes.ugHeight * 0.5, 0), {
+        drawMesh(meshes.ugShroud, mat4Translate(buildingX, podiumLineY - meshes.ugHeight * 0.5, 0), {
           tex: textures.ugFade,
           unlit: true,
           depthWrite: false,
         });
       }
-      drawMesh(meshes.podiumRing, mat4Multiply(mat4Translate(BUILDING_X, podiumLineY + 0.01, 0), mat4RotateX(-HALF_PI)), {
+      drawMesh(meshes.podiumRing, mat4Multiply(mat4Translate(buildingX, podiumLineY + 0.01, 0), mat4RotateX(-HALF_PI)), {
         color: [1, 1, 1, 0.72],
         unlit: true,
         depthWrite: false,
       });
 
       // 4f. Gliding 3D Active-Floor Glow Ring (core + cyan halo)
-      const ringMat = mat4Multiply(mat4Translate(BUILDING_X, glowRingY, 0), mat4RotateX(HALF_PI));
+      const ringMat = mat4Multiply(mat4Translate(buildingX, glowRingY, 0), mat4RotateX(HALF_PI));
       drawMesh(meshes.glowHalo, ringMat, { color: [0.22, 0.74, 0.97, 0.24], unlit: true, depthWrite: false });
       drawMesh(meshes.glowCore, ringMat, { color: [1, 1, 1, 0.94], unlit: true, depthWrite: false });
 
       gl.depthMask(true);
 
       // 5. Project exact 3D right-edge anchor of active floor into 2D screen coordinates
-      const { ndcX, ndcY } = projectPoint(viewProj, BUILDING_X + CYL_RADIUS + 0.07, glowRingY, 0.15);
+      const { ndcX, ndcY } = projectPoint(viewProj, buildingX + CYL_RADIUS + 0.07, glowRingY, 0.15);
       const anchorX = (ndcX * 0.5 + 0.5) * stageW;
       const anchorY = (-ndcY * 0.5 + 0.5) * stageH;
 
-      const cardW = floatingCard.offsetWidth || 136;
-      const cardH = floatingCard.offsetHeight || 96;
-      const maxLeft = Math.max(106, stageW - 96 - cardW);
-      const cardLeft = clamp(anchorX + 18, 106, maxLeft);
+      const cardW = floatingCard.offsetWidth || 104;
+      const cardH = floatingCard.offsetHeight || 64;
+      const dialReserve = stageW < 460 ? 116 : 114;
+      const minLeft = anchorX + 18;
+      const maxLeft = Math.max(minLeft, stageW - dialReserve - cardW);
+      const cardLeft = clamp(minLeft, minLeft, maxLeft);
       const cardTop = clamp(anchorY - cardH / 2, 14, stageH - cardH - 52);
       floatingCard.style.transform = `translate3d(${cardLeft.toFixed(1)}px, ${cardTop.toFixed(1)}px, 0)`;
 

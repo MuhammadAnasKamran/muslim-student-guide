@@ -46,6 +46,10 @@ export function validate(doc, { photoExists = (name) => existsSync(path.join(PHO
         const reason = linkProblem(field.link.value);
         if (reason) error(field.link.line, `${where} link ${reason}: ${field.link.value}`);
       }
+      if (field.website) {
+        const reason = linkProblem(field.website.value);
+        if (reason) error(field.website.line, `${where} website ${reason}: ${field.website.value}`);
+      }
       if (field.link && !linkProblem(field.link.value) && linkText(field.link.value).map && !previews[field.link.value]) {
         warnings.push({ line: field.link.line, message: `${where} map link has no preview yet. Run: node scripts/make-map-previews.mjs` });
       }

@@ -116,14 +116,11 @@ It will tell you about unknown keys, bad status values, and dead links.
 ### Halal by The Forest
 - where: Z Cafe, Z Core
 - status: certified
-- link: https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/z-cafe/
 
-### The Forest — VA Student Canteen
+### VA Student Canteen
 - where: G/F, VA Student Canteen
 - status: certified-section
-- warning: Only these 3 meals are halal. Other dishes are not.
 - photo: photo-curry-menu.jpg
-- link: https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/va-student-canteen/
 
 ### Campus vending machine
 - where: VA210
@@ -134,51 +131,25 @@ It will tell you about unknown keys, bad status values, and dead links.
 ### Pacific Coffee
 - where: X Cafe, X Core
 - status: check-packaging
-- link: https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/x-cafe/
 - TODO: confirm Pacific Coffee is the X Cafe outlet
 
 ### 7-Eleven
 - where: P/F, VA
 - status: check-packaging
-- link: https://www.polyu.edu.hk/fo/visitors/campus-wide-facilities/
 - TODO: list the specific certified instant noodles, juices and snacks if anyone verifies them
 
 ## Halls
 
-### Hung Hom Halls Canteen
+### Student Canteen
 - where: Hung Hom Halls
 - status: certified-section
-- warning: Only these 3 meals are halal. Other dishes are not.
 - photo: photo-curry-menu.jpg
-- link: https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/hhsh-canteen/
 
-### Homantin Halls vending machine
-- where: Homantin Halls, G/F canteen
+### Vending Machine
+- where: Homantin Halls
 - status: check-packaging
 - tags: Frozen halal meals
 - warning: The Homantin canteen itself has no halal food.
-
-## Halal Home Kitchens
-
-> Community-known halal kitchens, but not endorsed by MUSA.
-
-### Halal Food Delivery Hong Kong
-- status: unverified
-- price: ≈HK$40 a meal
-- sells: South Asian meals
-- TODO: delivery area
-
-### Bangladeshi Halal Food
-- status: unverified
-- price: ≈HK$40 a meal
-- sells: South Asian meals
-- TODO: delivery area
-
-### Pakistani Halal Food
-- status: unverified
-- price: ≈HK$40 a meal
-- sells: South Asian meals
-- TODO: delivery area
 
 ## Supermarkets
 
@@ -212,10 +183,6 @@ It will tell you about unknown keys, bad status values, and dead links.
 - logo: logo-dsgroceries.jpg
 - link: https://maps.app.goo.gl/KyaoL41JAT5GJazu7
 
-### Ka Hing Supermarket
-- status: check-packaging
-- link: https://maps.app.goo.gl/ZbyruHjwpNYpqduW7
-
 ### Halal bread
 - note: Only these 6 Garden sandwich breads are halal certified. Giant Sandwich Bread is not. Sold at 7-Eleven, Circle K, ParknShop, Wellcome.
 - photo: photo-garden-sandwich-bread.jpg
@@ -225,9 +192,11 @@ It will tell you about unknown keys, bad status values, and dead links.
 
 ### Waqas Store
 - status: unverified
+- logo: logo-waqas.jpg
 - delivery: Free delivery to both halls
 - link: https://chat.whatsapp.com/Bkfea00tZUdBsbP7dyuhM9
 - link-label: Join the WhatsApp group
+- website: https://waqasprovisionstore.com
 
 ## More in Hong Kong
 

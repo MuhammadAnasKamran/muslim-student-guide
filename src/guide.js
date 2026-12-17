@@ -29,7 +29,7 @@ export const PRAYER_KEYS = ['prayers', 'jummah'];
 // sits on the right of the row, visible without tapping.
 // `warning` is a caveat that must be read before acting, like "only these meals
 // are halal": it shows on the row in amber and is never folded away.
-export const SPECIAL_KEYS = ['status', 'link', 'link-label', 'warning', 'photo', 'logo', 'washrooms'];
+export const SPECIAL_KEYS = ['status', 'link', 'link-label', 'website', 'warning', 'photo', 'logo', 'washrooms'];
 
 // Washroom types, in the order they show on each floor.
 export const WASHROOM_TYPES = { male: 'Male', female: 'Female', accessible: 'Accessible' };
@@ -65,7 +65,7 @@ const INFO_KEYS = ['note', 'link', 'link-label', 'logo', 'photo'];
 
 // Chips belong to their own row; a status shared by every row in a group is
 // shown once above them instead.
-const NEVER_SHARED = new Set(['washrooms', 'photo', 'logo', 'link', 'link-label', 'jummah', 'jummah-note', 'prayers', 'tags', 'perk', 'delivery', 'warning']);
+const NEVER_SHARED = new Set(['washrooms', 'photo', 'logo', 'link', 'link-label', 'website', 'jummah', 'jummah-note', 'prayers', 'tags', 'perk', 'delivery', 'warning']);
 
 // A `tags` value is several chips: "South Asian meals · Several options daily".
 export function splitTags(value) {
@@ -191,6 +191,7 @@ export function rowParts(entry, shared = []) {
     prayers: map.prayers || map.jummah ? { held: map.prayers ? splitTags(map.prayers) : [], jummah: map.jummah ? map.jummah === 'yes' : null } : null,
     facts,
     link,
+    website: map.website || null,
     copyAddress,
     expandable: facts.length > 0 || Boolean(link && !link.onRow) || Boolean(copyAddress) || Boolean(map.photo),
   };

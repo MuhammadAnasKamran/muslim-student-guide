@@ -1,6 +1,6 @@
 # Muslim Student Guide — snapshot
 
-Everything the guide showed on 2026-10-31, at commit `62ae6ef`. Generated from `content.md` by `npm run snapshot`: edit the guide there, not here.
+Everything the guide showed on 2026-12-18, at commit `dcbf80f`. Generated from `content.md` by `npm run snapshot`: edit the guide there, not here.
 
 MUSA — PolyU Muslim Association · version 1.0
 
@@ -10,7 +10,7 @@ MUSA — PolyU Muslim Association · version 1.0
 | --- | --- |
 | Prayer Facilities | 6 |
 | Muslim-Friendly Washrooms | 2 |
-| Halal Food & Groceries | 20 |
+| Halal Food & Groceries | 16 |
 
 ## Prayer Facilities
 
@@ -106,17 +106,11 @@ Prayers: Fajr · Dhuhr · Asr · Maghrib · Isha · Jummah held here
 
 Z Cafe, Z Core
 
-[Visit the website](https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/z-cafe/)
-
-#### The Forest — VA Student Canteen — Section only
+#### VA Student Canteen — Section only
 
 G/F, VA Student Canteen
 
-**Warning: Only these 3 meals are halal. Other dishes are not.**
-
-![The Forest — VA Student Canteen](src/photos/photo-curry-menu.jpg)
-
-[Visit the website](https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/va-student-canteen/)
+![VA Student Canteen](src/photos/photo-curry-menu.jpg)
 
 #### Campus vending machine — Certified
 
@@ -128,50 +122,23 @@ VA210
 
 X Cafe, X Core
 
-[Visit the website](https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/x-cafe/)
-
 #### 7-Eleven — Check packaging
 
 P/F, VA
 
-[Visit the website](https://www.polyu.edu.hk/fo/visitors/campus-wide-facilities/)
-
 ### Halls
 
-#### Hung Hom Halls Canteen — Section only
+#### Student Canteen — Section only
 
 Hung Hom Halls
 
-**Warning: Only these 3 meals are halal. Other dishes are not.**
+![Student Canteen](src/photos/photo-curry-menu.jpg)
 
-![Hung Hom Halls Canteen](src/photos/photo-curry-menu.jpg)
+#### Vending Machine — Check packaging
 
-[Visit the website](https://www.polyu.edu.hk/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets/hhsh-canteen/)
-
-#### Homantin Halls vending machine — Check packaging
-
-Homantin Halls, G/F canteen · Frozen halal meals
+Homantin Halls · Frozen halal meals
 
 **Warning: The Homantin canteen itself has no halal food.**
-
-### Halal Home Kitchens
-
-> Community-known halal kitchens, but not endorsed by MUSA.
-
-#### Halal Food Delivery Hong Kong — Community-known
-
-≈HK$40 a meal · South Asian meals
-
-
-#### Bangladeshi Halal Food — Community-known
-
-≈HK$40 a meal · South Asian meals
-
-
-#### Pakistani Halal Food — Community-known
-
-≈HK$40 a meal · South Asian meals
-
 
 ### Supermarkets
 
@@ -211,10 +178,6 @@ Homantin Halls, G/F canteen · Frozen halal meals
 
 [Open in Google Maps](https://maps.app.goo.gl/KyaoL41JAT5GJazu7)
 
-#### Ka Hing Supermarket — Check packaging
-
-[Open in Google Maps](https://maps.app.goo.gl/ZbyruHjwpNYpqduW7)
-
 #### Halal bread
 
 Only these 6 Garden sandwich breads are halal certified. Giant Sandwich Bread is not. Sold at 7-Eleven, Circle K, ParknShop, Wellcome.
@@ -228,6 +191,8 @@ Only these 6 Garden sandwich breads are halal certified. Giant Sandwich Bread is
 #### Waqas Store — Community-known
 
 Free delivery to both halls
+
+<img src="src/photos/logo-waqas.jpg" alt="Waqas Store logo" width="48">
 
 [Join the WhatsApp group](https://chat.whatsapp.com/Bkfea00tZUdBsbP7dyuhM9)
 
@@ -254,6 +219,3 @@ Reported by `npm run check`.
 - Campus vending machine: official name of this vending machine
 - Pacific Coffee: confirm Pacific Coffee is the X Cafe outlet
 - 7-Eleven: list the specific certified instant noodles, juices and snacks if anyone verifies them
-- Halal Food Delivery Hong Kong: delivery area
-- Bangladeshi Halal Food: delivery area
-- Pakistani Halal Food: delivery area
