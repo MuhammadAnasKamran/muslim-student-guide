@@ -33,9 +33,20 @@ const PHOTO_DIMENSIONS = {
   'photos/photo-z302a.jpg': [515, 388],
 };
 
+const PHOTO_ALT = {
+  'photos/photo-curry-menu.jpg':
+    'Curry Choices (Halal Ingredients): R1 Halal Curry with chicken thigh and rice ($45), R2 Halal Curry with beef brisket and rice ($45), R3 Halal Curry with fish cutlet and rice ($45). Normal drink +$5, iced or canned drink +$8, takeaway +$1.',
+  'photos/photo-garden-sandwich-bread.jpg':
+    'Six halal-certified Garden sandwich breads: Sandwich Bread (8 slices), Wheat Sandwich Bread (8 slices), Thick Toast Sandwich Bread (6 slices), Thick Wheat Sandwich Bread (6 slices), Thin Sliced Sandwich Bread (10 slices), and Extra Thick Sandwich Bread (4 slices).',
+};
+
 function photoDims(src) {
   const dims = PHOTO_DIMENSIONS[src];
   return dims ? { width: String(dims[0]), height: String(dims[1]) } : {};
+}
+
+function photoAlt(photo) {
+  return PHOTO_ALT[photo.src] ?? photo.alt;
 }
 
 const SEARCH_DELAY_MS = 150;
@@ -711,7 +722,7 @@ function renderSupermarketsView(screenId, blocks, legend, rows) {
           h('h3', { class: 'tips-card-title' }, info.name),
         ),
         note ? h('p', { class: 'tips-card-note' }, note) : null,
-        photo ? h('img', { class: 'tips-card-photo', src: photo.src, alt: photo.alt, ...photoDims(photo.src), loading: 'lazy', decoding: 'async' }) : null,
+        photo ? h('img', { class: 'tips-card-photo', src: photo.src, alt: photoAlt(photo), ...photoDims(photo.src), loading: 'lazy', decoding: 'async' }) : null,
         linkWrap,
       );
       stack.append(card);
@@ -1826,7 +1837,7 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
       return h('div', { class: 'row row-flat row-campus-food', id, 'data-entry-id': entry.id }, h('div', { class: 'row-head campus-food-head' }, ...head));
     }
     const body = h('div', { class: 'row-body campus-food-body' });
-    if (bodyPhoto) body.append(h('img', { class: 'row-photo-large campus-food-menu-img', src: bodyPhoto.src, alt: bodyPhoto.alt, ...photoDims(bodyPhoto.src), loading: 'lazy', decoding: 'async' }));
+    if (bodyPhoto) body.append(h('img', { class: 'row-photo-large campus-food-menu-img', src: bodyPhoto.src, alt: photoAlt(bodyPhoto), ...photoDims(bodyPhoto.src), loading: 'lazy', decoding: 'async' }));
     if (parts.facts.length) {
       body.append(h('dl', { class: 'facts' }, ...parts.facts.map((f) => h('div', { class: 'fact' }, h('dt', {}, f.label), h('dd', {}, f.value)))));
     }
@@ -2007,7 +2018,7 @@ function renderRow(entry, id, parts, head, { foodCard = false, prayerCard = fals
 
   const body = h('div', { class: 'row-body' }, ...parts.warnings.map((text) => h('p', { class: 'row-warning' }, text)));
   // Photos live in the drop-down, full width: a menu board can't be read as a thumbnail.
-  if (parts.photo) body.append(h('img', { class: 'row-photo-large', src: parts.photo.src, alt: parts.photo.alt, ...photoDims(parts.photo.src), loading: 'lazy', decoding: 'async' }));
+  if (parts.photo) body.append(h('img', { class: 'row-photo-large', src: parts.photo.src, alt: photoAlt(parts.photo), ...photoDims(parts.photo.src), loading: 'lazy', decoding: 'async' }));
   if (parts.facts.length) {
     body.append(h('dl', { class: 'facts' }, ...parts.facts.map((f) => h('div', { class: 'fact' }, h('dt', {}, f.label), h('dd', {}, f.value)))));
   }
@@ -2044,7 +2055,7 @@ function renderInfoCard(entry, id, context, { prayerCard = false } = {}) {
     context ? h('span', { class: 'row-context' }, context) : null,
     logo ? h('span', { class: 'info-head' }, renderLogo(logo, 'info-logo'), title) : title,
     note ? h('p', { class: 'info-note' }, note) : null,
-    photo ? h('img', { class: 'info-photo', src: photo.src, alt: photo.alt, ...photoDims(photo.src), loading: 'lazy', decoding: 'async' }) : null,
+    photo ? h('img', { class: 'info-photo', src: photo.src, alt: photoAlt(photo), ...photoDims(photo.src), loading: 'lazy', decoding: 'async' }) : null,
     link ? renderLink(link, { pill: true, lightPill: true }) : null,
   );
 }
