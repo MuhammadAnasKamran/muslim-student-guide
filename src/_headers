@@ -48,7 +48,7 @@
 /maps/*
   Cache-Control: public, max-age=604800
 
-/og-image.png
+/og-image.jpg
   Cache-Control: public, max-age=604800
 
 /favicon.svg

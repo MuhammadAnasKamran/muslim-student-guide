@@ -110,6 +110,10 @@ input {
   padding-inline: var(--gutter);
 }
 
+main.wrap {
+  min-height: calc(100dvh - var(--appbar-height));
+}
+
 /* Every stack is one column that may shrink, and long words may break, so a phone with
    large text set still never scrolls sideways. */
 .view,

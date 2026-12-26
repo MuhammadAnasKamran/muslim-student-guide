@@ -24,7 +24,7 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
       '<meta property="og:title" content="',
       '<meta property="og:description" content="',
       `<meta property="og:url" content="${siteUrl}/">`,
-      `<meta property="og:image" content="${siteUrl}/og-image.png">`,
+      `<meta property="og:image" content="${siteUrl}/og-image.jpg">`,
       '<meta property="og:image:width" content="1200">',
       '<meta property="og:image:height" content="630">',
       '<meta property="og:image:alt" content="',
@@ -57,7 +57,7 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
 
     // Required static files exist and og-image is under 300 KB
     for (const file of [
-      'og-image.png',
+      'og-image.jpg',
       'favicon.svg',
       'favicon-32.png',
       'apple-touch-icon.png',
@@ -70,7 +70,7 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
     ]) {
       assert.ok(existsSync(path.join(out, file)), `${file} missing from _site`);
     }
-    assert.ok(statSync(path.join(out, 'og-image.png')).size < 300 * 1024, 'og-image.png must be under 300 KB');
+    assert.ok(statSync(path.join(out, 'og-image.jpg')).size < 300 * 1024, 'og-image.jpg must be under 300 KB');
 
     // Manifest validity
     const manifest = JSON.parse(readFileSync(path.join(out, 'manifest.webmanifest'), 'utf8'));
