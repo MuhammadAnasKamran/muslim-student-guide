@@ -4185,7 +4185,7 @@ main {
   transform: translate(0, 0) scale(1);
 }
 
-/* Silky Directional Fade-Return overlay for Back navigation (GPU-only transform + opacity) */
+/* Snappy Staggered Return overlay for Back navigation (GPU-only transform + opacity) */
 .view.back-leaving-overlay {
   position: fixed;
   top: var(--appbar-height);

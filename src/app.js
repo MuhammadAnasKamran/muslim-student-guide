@@ -2556,9 +2556,9 @@ function showScreen(screenId, first) {
 
   const next = screenId ? view.screens.get(screenId) : null;
   const nextNode = next?.node ?? view.home.node;
-  if (nextNode._backAnim) {
-    nextNode._backAnim.cancel();
-    nextNode._backAnim = null;
+  if (nextNode._backAnims) {
+    for (const anim of nextNode._backAnims) anim.cancel();
+    nextNode._backAnims = null;
   }
   nextNode.classList.remove('back-leaving-overlay');
   nextNode.style.removeProperty('top');
@@ -2586,39 +2586,90 @@ function showScreen(screenId, first) {
 
   nextNode.hidden = false;
 
-  // Silky Directional Fade-Return when navigating Back: outgoing page stays at its exact
-  // scroll offset and gently fades/drifts right while the parent screen smoothly fades in from left.
+  // Snappy Staggered Return (Sample 3) for every Back navigation:
+  // outgoing view clears crisply right (170ms) while the parent screen's elements
+  // glide back in from the left in a tight stagger (no sluggish mid-fade gap).
   if (isGoingBack && oldNode && oldNode !== nextNode && !reducedMotion.matches) {
-    if (oldNode._backAnim) oldNode._backAnim.cancel();
+    if (oldNode._backAnims) {
+      for (const anim of oldNode._backAnims) anim.cancel();
+      oldNode._backAnims = null;
+    }
     oldNode.style.top = `calc(var(--appbar-height) - ${oldScrollY}px)`;
     oldNode.classList.add('back-leaving-overlay');
     const leaveAnim = oldNode.animate(
       [
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-        { opacity: 0, transform: 'translate3d(18%, 0, 0)' },
+        { opacity: 0, transform: 'translate3d(24px, 0, 0)' },
       ],
-      { duration: 380, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' },
+      { duration: 170, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
     );
-    oldNode._backAnim = leaveAnim;
+    oldNode._backAnims = [leaveAnim];
     leaveAnim.onfinish = () => {
       oldNode.hidden = true;
       oldNode.classList.remove('back-leaving-overlay');
       oldNode.style.removeProperty('top');
       leaveAnim.cancel();
-      if (oldNode._backAnim === leaveAnim) oldNode._backAnim = null;
+      if (oldNode._backAnims?.[0] === leaveAnim) oldNode._backAnims = null;
     };
 
-    const enterAnim = nextNode.animate(
-      [
-        { opacity: 0, transform: 'translate3d(-6%, 0, 0)' },
-        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-      ],
-      { duration: 460, delay: 60, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
-    );
-    nextNode._backAnim = enterAnim;
-    enterAnim.onfinish = () => {
-      if (nextNode._backAnim === enterAnim) nextNode._backAnim = null;
+    const incomingAnims = [];
+    const staggerSlide = (el, delay) => {
+      if (!el) return;
+      incomingAnims.push(
+        el.animate(
+          [
+            { opacity: 0, transform: 'translate3d(-28px, 0, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          { duration: 340, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+        ),
+      );
     };
+
+    if (screenId === null) {
+      // Returning to Home: stagger the 3 main menu cards in from the left
+      const homeCards = nextNode.querySelectorAll('.menu-link');
+      homeCards.forEach((card, i) => staggerSlide(card, 30 + i * 60));
+    } else if (screenId === 'halal-food-groceries') {
+      // Returning from Campus / Halls / Supermarkets / Grocery Delivery to Halal Food dial:
+      // blend the ambient gradient aura in place (no box slide) and stagger the dial items in
+      const aura = nextNode.querySelector('.food-dial-auras');
+      if (aura) {
+        incomingAnims.push(
+          aura.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            { duration: 280, delay: 20, easing: 'ease-out', fill: 'backwards' },
+          ),
+        );
+      }
+      staggerSlide(nextNode.querySelector('.food-dial-track'), 30);
+      staggerSlide(nextNode.querySelector('.food-dial-caption'), 95);
+      staggerSlide(nextNode.querySelector('.food-dial-dots'), 155);
+      nextNode.querySelectorAll('.food-dial-nav:not(:disabled)').forEach((btn) => {
+        incomingAnims.push(
+          btn.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            { duration: 240, delay: 110, easing: 'ease-out', fill: 'backwards' },
+          ),
+        );
+      });
+    } else {
+      // Fallback for any other parent screen
+      const items = nextNode.querySelectorAll('.group-link, .prayer-ticket-card, .row-campus-food');
+      if (items.length) {
+        items.forEach((item, i) => staggerSlide(item, 30 + Math.min(i, 5) * 55));
+      } else {
+        staggerSlide(nextNode, 30);
+      }
+    }
+
+    nextNode._backAnims = incomingAnims;
+    const lastAnim = incomingAnims[incomingAnims.length - 1];
+    if (lastAnim) {
+      lastAnim.onfinish = () => {
+        if (nextNode._backAnims === incomingAnims) nextNode._backAnims = null;
+      };
+    }
   }
 
   if (!isGoingBack && w3dShell && !first && !reducedMotion.matches) {
