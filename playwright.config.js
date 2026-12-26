@@ -4,7 +4,7 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: 'smoke.spec.js',
+  testMatch: '*.spec.js',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

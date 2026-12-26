@@ -19,6 +19,7 @@
     "pdf": "node scripts/make-pdf.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0"
   }
 }

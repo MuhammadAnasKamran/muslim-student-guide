@@ -851,7 +851,7 @@ export function renderWashrooms3D(entries) {
   const dialNodes = floors.map((floor, idx) => {
     const btn = h(
       'button',
-      { type: 'button', class: 'w3d-dial-node', 'aria-label': `Floor ${floor}` },
+      { type: 'button', class: 'w3d-dial-node', 'aria-label': `${floor}/F — Floor ${floor}` },
       h('span', { class: 'w3d-dial-node-label' }, `${floor}/F`),
     );
     btn.addEventListener('click', () => {
@@ -1123,7 +1123,10 @@ export function renderWashrooms3D(entries) {
 
     // 1. Floor scrubber spring / momentum physics
     if (!isDialDragging) {
-      if (Math.abs(wheelVel) > 0.002) {
+      if (reducedMotion.matches) {
+        wheelVel = 0;
+        wheelPos = targetPos;
+      } else if (Math.abs(wheelVel) > 0.002) {
         wheelPos += wheelVel;
         wheelVel *= 0.87;
         if (wheelPos < minIdx) {
@@ -1150,14 +1153,19 @@ export function renderWashrooms3D(entries) {
 
     // 2. 3D Cylinder rotation physics
     if (!isOrbitDragging) {
-      rotY += rotVel;
-      rotVel *= 0.9;
-      rotY += (targetRotY - rotY) * 0.085;
+      if (reducedMotion.matches) {
+        rotVel = 0;
+        rotY = targetRotY;
+      } else {
+        rotY += rotVel;
+        rotVel *= 0.9;
+        rotY += (targetRotY - rotY) * 0.085;
+      }
     }
 
     // 3. Smoothly glide 3D glow ring & perspective camera elevation parallax
     const activeFloorY = floorIdxToY(wheelPos) + 0.05;
-    glowRingY += (activeFloorY - glowRingY) * 0.22;
+    glowRingY = reducedMotion.matches ? activeFloorY : glowRingY + (activeFloorY - glowRingY) * 0.22;
     const targetCamY = activeFloorY * 0.18 + 0.15;
     camY += (targetCamY - camY) * 0.09;
 

@@ -297,13 +297,28 @@ function initSplashParticles() {
 function initSplash() {
   if (!splash) return;
   let stopParticles = () => {};
-  const dismiss = (immediate = false) => {
+  const onSplashKeydown = (e) => {
+    if (splash.hidden || splash.classList.contains('is-leaving')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dismiss(false);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      splashStart?.focus();
+    }
+  };
+  const finishHide = (moveFocus) => {
+    stopParticles();
+    document.removeEventListener('keydown', onSplashKeydown);
+    splash.hidden = true;
+    splash.classList.remove('is-leaving');
+    document.body.classList.remove('splash-active', 'splash-unveiling');
+    if (moveFocus) title?.focus({ preventScroll: true });
+  };
+  const dismiss = (immediate = false, moveFocus = true) => {
     if (splash.hidden || splash.classList.contains('is-leaving')) return;
     if (immediate || reducedMotion.matches) {
-      stopParticles();
-      document.body.classList.remove('splash-active', 'splash-unveiling');
-      splash.hidden = true;
-      splash.classList.remove('is-leaving');
+      finishHide(moveFocus);
       return;
     }
     document.body.classList.add('splash-unveiling');
@@ -313,22 +328,20 @@ function initSplash() {
       splash.classList.add('is-leaving');
       document.body.classList.remove('splash-active');
     });
-    setTimeout(() => {
-      stopParticles();
-      splash.hidden = true;
-      document.body.classList.remove('splash-unveiling');
-    }, 940);
+    setTimeout(() => finishHide(moveFocus), 940);
   };
   // Deep links (e.g. #/prayer-facilities) open straight to their screen.
   if (location.hash && location.hash !== '#' && location.hash !== '#/') {
-    dismiss(true);
+    dismiss(true, false);
     return;
   }
   document.body.classList.add('splash-active');
   stopParticles = initSplashParticles();
-  splashStart?.addEventListener('click', () => dismiss(false));
+  document.addEventListener('keydown', onSplashKeydown);
+  splashStart?.focus({ preventScroll: true });
+  splashStart?.addEventListener('click', () => dismiss(false, true));
   window.addEventListener('hashchange', () => {
-    if (location.hash && location.hash !== '#' && location.hash !== '#/') dismiss(true);
+    if (location.hash && location.hash !== '#' && location.hash !== '#/') dismiss(true, false);
   });
 }
 
@@ -397,13 +410,34 @@ async function start() {
 }
 
 // h('p', { class: 'x' }, 'text', childNode) — strings become text nodes, never markup.
+const ARABIC_RUN = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+(?:[\s\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]*[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF])?)/g;
+
 function h(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) {
     if (value !== undefined && value !== null && value !== false) node.setAttribute(name, value === true ? '' : value);
   }
+  const isArabicHost = attributes.lang === 'ar';
   for (const child of children) {
-    if (child !== null && child !== undefined && child !== false) node.append(child);
+    if (child === null || child === undefined || child === false) continue;
+    if (!isArabicHost && typeof child === 'string' && ARABIC_RUN.test(child)) {
+      ARABIC_RUN.lastIndex = 0;
+      for (const part of child.split(ARABIC_RUN)) {
+        if (!part) continue;
+        if (ARABIC_RUN.test(part)) {
+          ARABIC_RUN.lastIndex = 0;
+          const span = document.createElement('span');
+          span.setAttribute('lang', 'ar');
+          span.setAttribute('dir', 'rtl');
+          span.textContent = part;
+          node.append(span);
+        } else {
+          node.append(part);
+        }
+      }
+    } else {
+      node.append(child);
+    }
   }
   return node;
 }
@@ -1723,7 +1757,7 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
     const top = h(
       'div',
       { class: 'campus-food-top' },
-      h('h3', { class: 'row-name' }, entry.name),
+      h('h2', { class: 'row-name' }, entry.name),
       !isDeliveryRow && parts.status ? renderStatus(parts.status, { iconOnly: true, soft: true }) : null,
     );
     const descNodes = [];
