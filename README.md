@@ -86,9 +86,8 @@ npm run build:site
 ## 4. How Deploys Happen
 
 1. **Pull requests & pushes to `main`** automatically run GitHub Actions (`.github/workflows/ci.yml`), which checks `content.md`, runs unit tests, runs Playwright smoke + accessibility tests, and builds `_site/`.
-2. **Cloudflare Workers with Static Assets**: configured via `wrangler.jsonc` (`assets.directory: "./_site"`, `not_found_handling: "404-page"`) with security and caching headers in `src/_headers`. Connect this repo in the Cloudflare dashboard (build command: `npm run build:site`, deploy command: `npx wrangler deploy`) so every push to `main` deploys automatically.
-3. **GitHub Pages** (`.github/workflows/deploy.yml`): remains in place as a fallback until you switch over fully to Cloudflare.
-4. **Weekly link check** (`.github/workflows/links.yml`): runs every Monday at 09:00 HKT and opens/updates a GitHub Issue if any link in `content.md` stops returning HTTP 200.
+2. **Cloudflare Workers with Static Assets**: configured via `wrangler.jsonc` (`assets.directory: "./_site"`, `not_found_handling: "404-page"`) with security and caching headers in `src/_headers`. Connected to GitHub so every push to `main` builds (`npm ci && npm run build:site`) and deploys (`npx wrangler deploy`) automatically to `https://muslim-student-guide.cloud-hk.workers.dev/`.
+3. **Weekly link check** (`.github/workflows/links.yml`): runs every Monday at 09:00 HKT and opens/updates a GitHub Issue if any link in `content.md` stops returning HTTP 200.
 
 ---
 
