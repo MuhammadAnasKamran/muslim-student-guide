@@ -4264,6 +4264,51 @@ main {
   }
 }
 
+/* Site footer: disclaimer, build date, and report-outdated-info link */
+.site-footer {
+  margin-top: 2.5rem;
+  padding: 1.5rem 0 2.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.site-footer-disclaimer,
+.site-footer-meta {
+  margin: 0;
+}
+
+.site-footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.footer-report-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-report-link:hover {
+  opacity: 0.82;
+}
+
 /* Keep last: toggled elements use single-class selectors, so source order
    alone makes this win. */
 [hidden] {

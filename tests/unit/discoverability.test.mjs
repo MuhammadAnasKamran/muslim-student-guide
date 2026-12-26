@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { assemble } from '../../scripts/assemble.mjs';
-import { SITE_URL } from '../../scripts/site-config.mjs';
+import { REPORT_FORM_URL, SITE_URL } from '../../scripts/site-config.mjs';
 
 test('assembled _site has complete link preview metadata, icons, manifest, robots, sitemap, and noscript summary', () => {
   const out = mkdtempSync(path.join(tmpdir(), 'musa-meta-'));
@@ -46,6 +46,14 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
     assert.match(noscript, /Prayer Facilities/);
     assert.match(noscript, /Washrooms/);
     assert.match(noscript, /Halal Food/);
+
+    // Footer disclaimer, build date, and report-outdated-info link
+    assert.doesNotMatch(html, /\{\{BUILD_DATE\}\}/, 'BUILD_DATE placeholder must be substituted');
+    assert.doesNotMatch(html, /\{\{REPORT_FORM_URL\}\}/, 'REPORT_FORM_URL placeholder must be substituted');
+    assert.match(html, /Last updated: <time id="build-date">\d{4}-\d{2}-\d{2}<\/time>/);
+    assert.ok(html.includes('Halal status and opening hours may change. Please confirm with the venue directly.'));
+    assert.ok(html.includes(`href="${REPORT_FORM_URL}"`));
+    assert.ok(html.includes('Report outdated info'));
 
     // Required static files exist and og-image is under 300 KB
     for (const file of [

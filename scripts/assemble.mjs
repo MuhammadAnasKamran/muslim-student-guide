@@ -14,7 +14,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './parse.mjs';
-import { SITE_URL } from './site-config.mjs';
+import { REPORT_FORM_URL, SITE_URL } from './site-config.mjs';
 
 export const HASHED = ['styles.css', 'app.js', 'guide.js', 'washrooms-3d.js'];
 
@@ -40,14 +40,16 @@ export function assemble(outDir) {
     writeFileSync(full, text);
   }
 
-  // Substitute SITE_URL and build-time LASTMOD in metadata/discoverability files.
+  // Substitute SITE_URL, REPORT_FORM_URL, and build-time dates in metadata/footer files.
   const siteUrl = SITE_URL.replace(/\/+$/, '');
-  const lastmod = new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
   for (const file of ['index.html', 'robots.txt', 'sitemap.xml']) {
     const full = path.join(outDir, file);
     const text = readFileSync(full, 'utf8')
       .replaceAll('{{SITE_URL}}', siteUrl)
-      .replaceAll('{{LASTMOD}}', lastmod);
+      .replaceAll('{{LASTMOD}}', today)
+      .replaceAll('{{BUILD_DATE}}', today)
+      .replaceAll('{{REPORT_FORM_URL}}', REPORT_FORM_URL);
     writeFileSync(full, text);
   }
   return version;

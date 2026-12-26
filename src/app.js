@@ -379,6 +379,10 @@ async function start() {
   }
 
   view.meta = doc.meta;
+  const buildDateEl = document.getElementById('build-date');
+  if (buildDateEl && buildDateEl.textContent.includes('{{BUILD_DATE}}') && doc.meta.updated) {
+    buildDateEl.textContent = doc.meta.updated;
+  }
   view.contexts = entryContexts(doc).map((context) => ({ ...context, text: searchText(context) }));
 
   const fragment = document.createDocumentFragment();
