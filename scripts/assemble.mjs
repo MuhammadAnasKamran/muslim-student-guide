@@ -14,7 +14,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './parse.mjs';
-import { REPORT_FORM_URL, SITE_URL } from './site-config.mjs';
+import { CF_WEB_ANALYTICS_TOKEN, REPORT_FORM_URL, SITE_URL } from './site-config.mjs';
 
 export const HASHED = ['styles.css', 'app.js', 'guide.js', 'washrooms-3d.js'];
 
@@ -40,10 +40,13 @@ export function assemble(outDir) {
     writeFileSync(full, text);
   }
 
-  // Substitute SITE_URL, REPORT_FORM_URL, og-image hash, and build-time dates in metadata/footer files.
+  // Substitute SITE_URL, REPORT_FORM_URL, og-image hash, analytics beacon, and build-time dates.
   const siteUrl = SITE_URL.replace(/\/+$/, '');
   const today = new Date().toISOString().slice(0, 10);
   const ogHash = createHash('sha256').update(readFileSync(path.join(outDir, 'og-image.jpg'))).digest('hex').slice(0, 8);
+  const analyticsSnippet = CF_WEB_ANALYTICS_TOKEN
+    ? `<!-- Cloudflare Web Analytics --><script defer type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${CF_WEB_ANALYTICS_TOKEN}"}'></script><!-- End Cloudflare Web Analytics -->`
+    : '';
   for (const file of ['index.html', 'robots.txt', 'sitemap.xml']) {
     const full = path.join(outDir, file);
     const text = readFileSync(full, 'utf8')
@@ -51,6 +54,7 @@ export function assemble(outDir) {
       .replaceAll('{{LASTMOD}}', today)
       .replaceAll('{{BUILD_DATE}}', today)
       .replaceAll('{{REPORT_FORM_URL}}', REPORT_FORM_URL)
+      .replaceAll('<!-- {{CF_WEB_ANALYTICS}} -->', analyticsSnippet)
       .replaceAll('/og-image.jpg"', `/og-image.jpg?v=${ogHash}"`);
     writeFileSync(full, text);
   }

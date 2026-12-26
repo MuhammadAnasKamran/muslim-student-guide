@@ -21,22 +21,38 @@ test('rule 3: no runtime dependencies, dev dependencies pinned exactly', () => {
   }
 });
 
-test('the page may only load what this site serves', () => {
+const ALLOWED_EXTERNAL_HOSTS = [
+  'https://static.cloudflareinsights.com',
+  'https://cloudflareinsights.com',
+];
+
+test('the page may only load what this site serves (plus Cloudflare Web Analytics)', () => {
   const html = read('src/index.html');
   const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
   assert.ok(policy, 'index.html has no Content-Security-Policy');
-  for (const directive of ["default-src 'self'", "script-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"]) {
+  for (const directive of [
+    "default-src 'self'",
+    "script-src 'self' https://static.cloudflareinsights.com",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ]) {
     assert.ok(policy.includes(directive), `the policy is missing ${directive}`);
   }
   assert.doesNotMatch(policy, /script-src[^;]*unsafe-(inline|eval)/, 'inline script would defeat the policy');
-  assert.doesNotMatch(policy, /https?:/, 'the policy must not allow another site');
+  let stripped = policy;
+  for (const host of ALLOWED_EXTERNAL_HOSTS) stripped = stripped.replaceAll(host, '');
+  assert.doesNotMatch(stripped, /https?:/, 'the policy must not allow any other external site');
 });
 
-test('rule 4: no CDN or external resources in the site', () => {
+test('rule 4: no CDN or external resources in the site (except Cloudflare Web Analytics)', () => {
   // The SVG namespace is an identifier createElementNS needs, never a request.
   const SVG_NS = 'http://www.w3.org/2000/svg';
   for (const [name, text] of srcFiles) {
-    assert.doesNotMatch(text.split(SVG_NS).join(''), /https?:\/\//, `${name} references an external URL`);
+    let cleaned = text.split(SVG_NS).join('');
+    for (const host of ALLOWED_EXTERNAL_HOSTS) cleaned = cleaned.replaceAll(host, '');
+    assert.doesNotMatch(cleaned, /https?:\/\//, `${name} references an external URL`);
   }
 });
 

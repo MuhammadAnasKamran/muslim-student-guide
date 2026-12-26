@@ -7,7 +7,7 @@
   <!-- The guide serves everything itself. This stops the page loading or running anything
        from anywhere else, whatever ends up in content.md. 'unsafe-inline' covers the style
        attribute on map tiles only: no inline script is allowed. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Muslim Student Guide</title>
   <meta name="description" content="Your campus guide for Muslim students at PolyU, Hong Kong: halal food, prayer rooms, nearby masjids, washrooms, and halal supermarkets — maintained by MUSA.">
   <link rel="canonical" href="{{SITE_URL}}/">
@@ -82,5 +82,6 @@
       </p>
     </div>
   </footer>
+  <!-- {{CF_WEB_ANALYTICS}} -->
 </body>
 </html>

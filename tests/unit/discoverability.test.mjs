@@ -53,6 +53,7 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
     assert.match(html, /Last updated: <time id="build-date">\d{4}-\d{2}-\d{2}<\/time>/);
     assert.ok(html.includes(`href="${REPORT_FORM_URL}"`));
     assert.ok(html.includes('Report outdated info'));
+    assert.ok(html.includes('https://static.cloudflareinsights.com/beacon.min.js'), 'Cloudflare Web Analytics beacon must be injected into _site/index.html');
 
     // Required static files exist and og-image is under 300 KB
     for (const file of [
