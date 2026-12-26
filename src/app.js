@@ -24,7 +24,19 @@ import {
   splitTags,
   statusOf,
 } from './guide.js';
-import { renderWashrooms3D } from './washrooms-3d.js';
+
+const PHOTO_DIMENSIONS = {
+  'photos/photo-campus-vending-machine.jpg': [783, 783],
+  'photos/photo-curry-menu.jpg': [1000, 573],
+  'photos/photo-garden-sandwich-bread.jpg': [900, 601],
+  'photos/photo-pq502a.jpg': [515, 388],
+  'photos/photo-z302a.jpg': [515, 388],
+};
+
+function photoDims(src) {
+  const dims = PHOTO_DIMENSIONS[src];
+  return dims ? { width: String(dims[0]), height: String(dims[1]) } : {};
+}
 
 const SEARCH_DELAY_MS = 150;
 const COPY_MESSAGE_MS = 2500;
@@ -410,7 +422,7 @@ function renderHome(doc) {
           ? h(
               'span',
               { class: 'menu-art-slot', 'aria-hidden': 'true' },
-              h('img', { class: `menu-art ${card.artClass}`, src: card.art, alt: '', decoding: 'async' }),
+              h('img', { class: `menu-art ${card.artClass}`, src: card.art, alt: '', width: String(card.width), height: String(card.height), loading: 'lazy', decoding: 'async' }),
             )
           : h('span', { class: 'menu-tile', 'aria-hidden': 'true' }, menuIcon(item.title)),
         h(
@@ -449,12 +461,27 @@ function renderScreen(section) {
   const legend = renderLegend(allSectionEntries);
   if (legend) node.append(legend);
   if (allSectionEntries.some((e) => e.fields.some((f) => f.key === 'washrooms'))) {
-    const explorer = renderWashrooms3D(allSectionEntries);
-    if (explorer) {
-      node.append(explorer);
-      view.screens.set(section.id, { title: section.title, node, rows });
-      return [node];
-    }
+    let loaded = null;
+    const load = () => {
+      if (!loaded) {
+        loaded = import('./washrooms-3d.js').then(({ renderWashrooms3D }) => {
+          const explorer = renderWashrooms3D(allSectionEntries);
+          if (explorer) {
+            node.append(explorer);
+            if (!reducedMotion.matches) {
+              explorer.classList.add('w3d-entering');
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                explorer.classList.remove('w3d-entering');
+                explorer.classList.add('w3d-entered');
+              }));
+            }
+          }
+        });
+      }
+      return loaded;
+    };
+    view.screens.set(section.id, { title: section.title, node, rows, load });
+    return [node];
   }
   if (section.blocks.length) node.append(renderGroup(section.id, section.blocks, null, rows));
   view.screens.set(section.id, { title: section.title, node, rows });
@@ -543,7 +570,7 @@ function supermarketPinNode(entry, logo) {
   svg.append(ring, dot);
 
   const face = logo
-    ? h('img', { class: 'shop-teardrop-logo', src: logo.src, alt: '', decoding: 'async' })
+    ? h('img', { class: 'shop-teardrop-logo', src: logo.src, alt: '', width: '32', height: '32', loading: 'lazy', decoding: 'async' })
     : h('span', { class: 'shop-teardrop-logo shop-teardrop-blank' }, menuIcon('shop'));
 
   return h('span', { class: 'shop-teardrop-wrap' }, svg, face);
@@ -646,7 +673,7 @@ function renderSupermarketsView(screenId, blocks, legend, rows) {
           h('h3', { class: 'tips-card-title' }, info.name),
         ),
         note ? h('p', { class: 'tips-card-note' }, note) : null,
-        photo ? h('img', { class: 'tips-card-photo', src: photo.src, alt: photo.alt, loading: 'lazy', decoding: 'async' }) : null,
+        photo ? h('img', { class: 'tips-card-photo', src: photo.src, alt: photo.alt, ...photoDims(photo.src), loading: 'lazy', decoding: 'async' }) : null,
         linkWrap,
       );
       stack.append(card);
@@ -767,6 +794,9 @@ function renderSupermarketsView(screenId, blocks, legend, rows) {
       class: 'shop-map-img',
       src: 'maps/masjid-map.webp',
       alt: 'Map of PolyU Campus, Halls, and nearby supermarkets',
+      width: '1200',
+      height: '984',
+      loading: 'lazy',
       decoding: 'async',
     }),
   );
@@ -781,7 +811,7 @@ function renderSupermarketsView(screenId, blocks, legend, rows) {
           style: `left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%`,
           'aria-hidden': 'true',
         },
-        h('img', { class: 'masjid-landmark-img', src: lm.src, alt: '', decoding: 'async' }),
+        h('img', { class: 'masjid-landmark-img', src: lm.src, alt: '', width: String(lm.w), height: String(lm.h), loading: 'lazy', decoding: 'async' }),
         h('span', { class: 'masjid-landmark-label' }, lm.label),
       ),
     );
@@ -980,10 +1010,10 @@ function renderGroup(screenId, blocks, subsection, rows, { foodCards = false, ca
 
 const MASJID_MAP_BOUNDS = { north: 22.3130, south: 22.2995, west: 114.1750, east: 114.1928 };
 const MASJID_LANDMARKS = [
-  { id: 'homantin-halls', label: 'Homantin Halls', lat: 22.3095, lng: 114.1841, src: 'maps/landmarks/homantin-halls.webp', cls: 'masjid-lm-homantin' },
-  { id: 'polyu-campus', label: 'PolyU Campus', lat: 22.3052, lng: 114.1794, src: 'maps/landmarks/polyu-campus.webp', cls: 'masjid-lm-campus' },
-  { id: 'hunghom-halls', label: 'Hung Hom Halls', lat: 22.3039, lng: 114.1852, src: 'maps/landmarks/hunghom-halls.webp', cls: 'masjid-lm-hunghom' },
-  { id: 'hotel-icon', label: 'Hotel ICON', lat: 22.30075, lng: 114.17965, src: 'maps/landmarks/hotel-icon.webp', cls: 'masjid-lm-icon' },
+  { id: 'homantin-halls', label: 'Homantin Halls', lat: 22.3095, lng: 114.1841, src: 'maps/landmarks/homantin-halls.webp', cls: 'masjid-lm-homantin', w: 300, h: 443 },
+  { id: 'polyu-campus', label: 'PolyU Campus', lat: 22.3052, lng: 114.1794, src: 'maps/landmarks/polyu-campus.webp', cls: 'masjid-lm-campus', w: 380, h: 509 },
+  { id: 'hunghom-halls', label: 'Hung Hom Halls', lat: 22.3039, lng: 114.1852, src: 'maps/landmarks/hunghom-halls.webp', cls: 'masjid-lm-hunghom', w: 340, h: 354 },
+  { id: 'hotel-icon', label: 'Hotel ICON', lat: 22.30075, lng: 114.17965, src: 'maps/landmarks/hotel-icon.webp', cls: 'masjid-lm-icon', w: 260, h: 425 },
 ];
 
 function projectMasjidPoint(lat, lng) {
@@ -1003,6 +1033,9 @@ function renderMasjidMap(entries) {
       class: 'shop-map-img',
       src: 'maps/masjid-map.webp',
       alt: 'Map showing PolyU Campus, Homantin Halls, Hung Hom Halls, Hotel ICON, and nearby masajids',
+      width: '1200',
+      height: '984',
+      loading: 'lazy',
       decoding: 'async',
     }),
   );
@@ -1018,7 +1051,7 @@ function renderMasjidMap(entries) {
           style: `left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%`,
           'aria-hidden': 'true',
         },
-        h('img', { class: 'masjid-landmark-img', src: lm.src, alt: '', decoding: 'async' }),
+        h('img', { class: 'masjid-landmark-img', src: lm.src, alt: '', width: String(lm.w), height: String(lm.h), loading: 'lazy', decoding: 'async' }),
         h('span', { class: 'masjid-landmark-label' }, lm.label),
       ),
     );
@@ -1307,7 +1340,7 @@ function renderPrayerTicketCard(heading, headingId, entries, { accessNote = null
                     rel: 'noopener',
                   },
                   parts.link.whatsapp
-                    ? h('img', { class: 'link-icon prayer-ticket-wa', src: 'icons/whatsapp.svg', alt: '', width: '13', height: '13', decoding: 'async' })
+                    ? h('img', { class: 'link-icon prayer-ticket-wa', src: 'icons/whatsapp.svg', alt: '', width: '13', height: '13', loading: 'lazy', decoding: 'async' })
                     : null,
                   h('span', {}, 'Prayer timings'),
                   exploreArrow(),
@@ -1679,7 +1712,7 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
       ? h(
           'div',
           { class: 'campus-food-thumb campus-food-thumb-photo', 'data-photo-slot': entry.id },
-          h('img', { class: 'campus-food-thumb-img', src: thumbPhoto.src, alt: thumbPhoto.alt, loading: 'lazy', decoding: 'async' }),
+          h('img', { class: 'campus-food-thumb-img', src: thumbPhoto.src, alt: thumbPhoto.alt, width: '88', height: '88', loading: 'lazy', decoding: 'async' }),
         )
       : h(
           'div',
@@ -1709,7 +1742,7 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
             'a',
             { class: 'campus-food-action delivery-wa-btn', href: parts.link.href, target: '_blank', rel: 'noopener' },
             parts.link.whatsapp
-              ? h('img', { class: 'delivery-wa-icon', src: 'icons/whatsapp.svg', alt: '', width: '13', height: '13', decoding: 'async' })
+              ? h('img', { class: 'delivery-wa-icon', src: 'icons/whatsapp.svg', alt: '', width: '13', height: '13', loading: 'lazy', decoding: 'async' })
               : null,
             'WhatsApp ↗',
             h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
@@ -1755,7 +1788,7 @@ function renderEntry(entry, { shared = [], routable = false, context = null, log
       return h('div', { class: 'row row-flat row-campus-food', id, 'data-entry-id': entry.id }, h('div', { class: 'row-head campus-food-head' }, ...head));
     }
     const body = h('div', { class: 'row-body campus-food-body' });
-    if (bodyPhoto) body.append(h('img', { class: 'row-photo-large campus-food-menu-img', src: bodyPhoto.src, alt: bodyPhoto.alt, loading: 'lazy', decoding: 'async' }));
+    if (bodyPhoto) body.append(h('img', { class: 'row-photo-large campus-food-menu-img', src: bodyPhoto.src, alt: bodyPhoto.alt, ...photoDims(bodyPhoto.src), loading: 'lazy', decoding: 'async' }));
     if (parts.facts.length) {
       body.append(h('dl', { class: 'facts' }, ...parts.facts.map((f) => h('div', { class: 'fact' }, h('dt', {}, f.label), h('dd', {}, f.value)))));
     }
@@ -1936,7 +1969,7 @@ function renderRow(entry, id, parts, head, { foodCard = false, prayerCard = fals
 
   const body = h('div', { class: 'row-body' }, ...parts.warnings.map((text) => h('p', { class: 'row-warning' }, text)));
   // Photos live in the drop-down, full width: a menu board can't be read as a thumbnail.
-  if (parts.photo) body.append(h('img', { class: 'row-photo-large', src: parts.photo.src, alt: parts.photo.alt, loading: 'lazy', decoding: 'async' }));
+  if (parts.photo) body.append(h('img', { class: 'row-photo-large', src: parts.photo.src, alt: parts.photo.alt, ...photoDims(parts.photo.src), loading: 'lazy', decoding: 'async' }));
   if (parts.facts.length) {
     body.append(h('dl', { class: 'facts' }, ...parts.facts.map((f) => h('div', { class: 'fact' }, h('dt', {}, f.label), h('dd', {}, f.value)))));
   }
@@ -1973,7 +2006,7 @@ function renderInfoCard(entry, id, context, { prayerCard = false } = {}) {
     context ? h('span', { class: 'row-context' }, context) : null,
     logo ? h('span', { class: 'info-head' }, renderLogo(logo, 'info-logo'), title) : title,
     note ? h('p', { class: 'info-note' }, note) : null,
-    photo ? h('img', { class: 'info-photo', src: photo.src, alt: photo.alt, loading: 'lazy', decoding: 'async' }) : null,
+    photo ? h('img', { class: 'info-photo', src: photo.src, alt: photo.alt, ...photoDims(photo.src), loading: 'lazy', decoding: 'async' }) : null,
     link ? renderLink(link, { pill: true, lightPill: true }) : null,
   );
 }
@@ -2003,7 +2036,7 @@ function alignStatuses(root) {
 }
 
 function renderLogo({ src }, className) {
-  return h('img', { class: className, src, alt: '', width: '44', height: '44', decoding: 'async' });
+  return h('img', { class: className, src, alt: '', width: '44', height: '44', loading: 'lazy', decoding: 'async' });
 }
 
 // A distinct icon and word inside a pill badge: the word carries the meaning,
@@ -2187,7 +2220,7 @@ function renderLink({ href, text, host, map, whatsapp }, { pill = false, lightPi
     const icon = map
       ? googleMapsIcon()
       : whatsapp
-        ? h('img', { class: 'pill-brand-icon', src: 'icons/whatsapp.svg', alt: '', width: '16', height: '16' })
+        ? h('img', { class: 'pill-brand-icon', src: 'icons/whatsapp.svg', alt: '', width: '16', height: '16', loading: 'lazy', decoding: 'async' })
         : isPlay
           ? googlePlayIcon()
           : h('span', { class: 'live-dot', 'aria-hidden': 'true' });
@@ -2205,7 +2238,7 @@ function renderLink({ href, text, host, map, whatsapp }, { pill = false, lightPi
     place ? renderMapPreview(place, view.maps.credit) : null,
     map ? mapPin() : null,
     // The WhatsApp glyph, unmodified and served from this site (src/icons/whatsapp.svg).
-    whatsapp ? h('img', { class: 'link-icon', src: 'icons/whatsapp.svg', alt: '', width: '24', height: '24' }) : null,
+    whatsapp ? h('img', { class: 'link-icon', src: 'icons/whatsapp.svg', alt: '', width: '24', height: '24', loading: 'lazy', decoding: 'async' }) : null,
     h('span', { class: 'link-lines' }, h('span', { class: 'link-text' }, text), h('span', { class: 'link-host' }, host)),
     h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
   );
@@ -2353,7 +2386,7 @@ const GROUP_ART = [
 
 function groupArt(title) {
   const match = GROUP_ART.find(([pattern]) => pattern.test(title));
-  if (match) return h('img', { class: 'group-art', src: match[1], alt: '', width: '56', height: '56', decoding: 'async' });
+  if (match) return h('img', { class: 'group-art', src: match[1], alt: '', width: '56', height: '56', loading: 'lazy', decoding: 'async' });
   return h('span', { class: 'menu-tile' }, groupIcon(title));
 }
 
@@ -2363,9 +2396,9 @@ function groupIcon(title) {
 }
 
 const MENU_CARDS = [
-  [/prayer|salah|jummah/i, { art: 'menu-art/prayer.webp', variant: 'light', artClass: 'menu-art-prayer' }],
-  [/washroom|wudu|toilet|bidet/i, { art: 'menu-art/washrooms.webp', variant: 'blue', artClass: 'menu-art-washrooms' }],
-  [/food|eat|grocer|canteen|restaurant|meal/i, { art: 'menu-art/food.webp', variant: 'light', artClass: 'menu-art-food' }],
+  [/prayer|salah|jummah/i, { art: 'menu-art/prayer.webp', width: 560, height: 503, variant: 'light', artClass: 'menu-art-prayer' }],
+  [/washroom|wudu|toilet|bidet/i, { art: 'menu-art/washrooms.webp', width: 455, height: 560, variant: 'blue', artClass: 'menu-art-washrooms' }],
+  [/food|eat|grocer|canteen|restaurant|meal/i, { art: 'menu-art/food.webp', width: 560, height: 556, variant: 'light', artClass: 'menu-art-food' }],
 ];
 
 function menuCardStyle(title) {
@@ -2555,6 +2588,7 @@ function showScreen(screenId, first) {
   }
 
   const next = screenId ? view.screens.get(screenId) : null;
+  next?.load?.();
   const nextNode = next?.node ?? view.home.node;
   if (nextNode._backAnims) {
     for (const anim of nextNode._backAnims) anim.cancel();

@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './parse.mjs';
 
-const HASHED = ['styles.css', 'app.js', 'guide.js', 'washrooms-3d.js'];
+export const HASHED = ['styles.css', 'app.js', 'guide.js', 'washrooms-3d.js'];
 
 export function assemble(outDir) {
   rmSync(outDir, { recursive: true, force: true });
@@ -28,7 +28,7 @@ export function assemble(outDir) {
   );
 
   // Rewrite every reference: the page's links, the module import, the CSS url().
-  for (const file of ['index.html', 'app.js', 'styles.css']) {
+  for (const file of ['index.html', '404.html', 'app.js', 'styles.css']) {
     const full = path.join(outDir, file);
     let text = readFileSync(full, 'utf8');
     for (const [name, hash] of Object.entries(version)) {
