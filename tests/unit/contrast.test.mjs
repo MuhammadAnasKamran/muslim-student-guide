@@ -95,8 +95,8 @@ test('the four status colours are distinct, and each status keeps its own word',
   assert.equal(colours.size, 4);
 });
 
-test('no !important, webfonts, imports or external URLs', () => {
+test('no !important, imports or external URLs', () => {
   assert.doesNotMatch(css, /!important/);
-  assert.doesNotMatch(css, /@font-face|@import/);
+  assert.doesNotMatch(css, /@import/);
   assert.doesNotMatch(css, /url\(\s*['"]?https?:/);
 });

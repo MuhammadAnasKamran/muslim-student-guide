@@ -6,6 +6,14 @@
 /* Light theme on a crisp white ground, using MUSA's brand green #12695A.
    Every text/background token pair is contrast-checked in
    tests/unit/contrast.test.mjs — run it after changing a colour. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url("fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
@@ -44,7 +52,7 @@
   --radius-control: 12px;
   --gutter: 1rem;
   --appbar-height: 3.5rem;
-  --font-display: 'Avenir Next', 'Avenir', 'Century Gothic', 'URW Gothic', system-ui, sans-serif;
+  --font-display: 'Avenir Next', 'Plus Jakarta Sans', 'Avenir', 'Century Gothic', 'URW Gothic', system-ui, sans-serif;
 }
 
 /* Dark mode: each colour chosen and contrast-checked on its own, not inverted. */
@@ -421,7 +429,7 @@ body.splash-unveiling .view-home .search-dock {
 
 .appbar-title {
   padding-block: 0.5rem;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
   font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -689,7 +697,7 @@ main {
   justify-content: space-between;
   gap: 1.5rem;
   min-width: 0;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", "URW Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
   text-align: right;
 }
 
@@ -800,7 +808,7 @@ main {
   grid-template-columns: minmax(0, 1fr);
   border: 1px solid rgb(15 23 42 / 0.08);
   background: #FFFFFF;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 .group-link.group-link-out .group-title {
@@ -1188,7 +1196,7 @@ main {
   overflow: hidden;
   background: transparent;
   color: #0F172A;
-  font-family: 'Avenir Next', 'Avenir', 'Century Gothic', 'URW Gothic', system-ui, sans-serif;
+  font-family: var(--font-display);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1845,7 +1853,7 @@ main {
   border-radius: 17px;
   background: linear-gradient(108deg, #0A2C22 0%, #0F4032 58%, #165C48 100%);
   color: #FFFFFF;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 .row-card-prayer > .prayer-card-surface > .row-prayer {
@@ -1874,7 +1882,7 @@ main {
   border-radius: 17px;
   background: linear-gradient(108deg, #0A2C22 0%, #0F4032 58%, #165C48 100%);
   color: #FFFFFF;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 .row-prayer[open] > .row-head {
@@ -1999,7 +2007,7 @@ main {
 
 /* Geometric minimal typography across the Prayer Facilities screen */
 [data-screen="prayer-facilities"] {
-  font-family: 'Avenir Next', 'Avenir', 'Century Gothic', 'URW Gothic', system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 [data-screen="prayer-facilities"] button,
@@ -2431,7 +2439,7 @@ main {
 .masjid-app-caption {
   margin: 0;
   color: #475569;
-  font-size: clamp(0.66rem, 3.05vw, 0.875rem);
+  font-size: clamp(0.62rem, 2.85vw, 0.875rem);
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: -0.015em;
@@ -2540,7 +2548,7 @@ main {
   border-radius: 999px;
   background: #FFFFFF;
   color: #052E16;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.1;
@@ -2575,7 +2583,7 @@ main {
   background: #FFFFFF;
   box-shadow: 0 8px 22px rgb(15 23 42 / 0.07);
   color: #0F172A;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 .row-shop > .row-head {
@@ -2762,7 +2770,7 @@ main {
 /* Clean airy borderless store list directly under the map (no stacked boxes). */
 .shop-flat-list {
   display: grid;
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 .shop-flat-item {
@@ -3008,7 +3016,7 @@ main {
   border-radius: 20px;
   background: #FFFFFF;
   box-shadow: 0 8px 24px rgb(15 23 42 / 0.07), 0 1px 3px rgb(15 23 42 / 0.04);
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -3051,7 +3059,7 @@ main {
   border-radius: 999px;
   background: #FFFFFF;
   box-shadow: 0 4px 14px rgb(15 23 42 / 0.06);
-  font-family: "Avenir Next", "Avenir", "Century Gothic", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 .legend[open] {
@@ -3520,10 +3528,10 @@ main {
 }
 
 .legend-inline .status {
-  padding: clamp(0.28rem, 1vw, 0.36rem) clamp(0.46rem, 1.7vw, 0.72rem) clamp(0.28rem, 1vw, 0.36rem) clamp(0.38rem, 1.3vw, 0.56rem);
-  gap: clamp(0.24rem, 0.9vw, 0.38rem);
+  padding: clamp(0.26rem, 0.9vw, 0.36rem) clamp(0.42rem, 1.5vw, 0.72rem) clamp(0.26rem, 0.9vw, 0.36rem) clamp(0.36rem, 1.2vw, 0.56rem);
+  gap: clamp(0.22rem, 0.8vw, 0.38rem);
   border-radius: 10px;
-  font-size: clamp(0.68rem, 2.95vw, 0.8rem);
+  font-size: clamp(0.64rem, 2.75vw, 0.8rem);
   font-weight: 600;
   letter-spacing: -0.015em;
   white-space: nowrap;
@@ -3563,7 +3571,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0;
-  font-family: 'Avenir Next', 'Avenir', 'Century Gothic', 'URW Gothic', system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 .group-campus-food button,
@@ -3815,7 +3823,7 @@ main {
 /* ——— Supermarkets 3D Landmark Map & Teardrop Logo Pins ——— */
 
 .shop-map-screen {
-  font-family: 'Avenir Next', 'Avenir', 'Century Gothic', 'URW Gothic', system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 .shop-map-screen button,
