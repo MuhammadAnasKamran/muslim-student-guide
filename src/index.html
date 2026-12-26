@@ -9,7 +9,26 @@
        attribute on map tiles only: no inline script is allowed. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Muslim Student Guide</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Your campus guide for Muslim students at PolyU, Hong Kong: halal food, prayer rooms, nearby masjids, washrooms, and halal supermarkets — maintained by MUSA.">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Muslim Student Guide — PolyU">
+  <meta property="og:description" content="Your campus guide for Muslim students at PolyU, Hong Kong: halal food, prayer rooms, nearby masjids, washrooms, and halal supermarkets — maintained by MUSA.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Muslim Student Guide for PolyU, Hong Kong — MUSA emblem on crisp white and brand green">
+  <meta property="og:site_name" content="Muslim Student Guide">
+  <meta property="og:locale" content="en_HK">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Muslim Student Guide — PolyU">
+  <meta name="twitter:description" content="Your campus guide for Muslim students at PolyU, Hong Kong: halal food, prayer rooms, nearby masjids, washrooms, and halal supermarkets — maintained by MUSA.">
+  <meta name="twitter:image" content="{{SITE_URL}}/og-image.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -41,7 +60,17 @@
 
   <main class="wrap" id="app">
     <p class="loading">Loading the guide…</p>
-    <noscript><p class="load-error">This guide needs JavaScript turned on to show its listings.</p></noscript>
+    <noscript>
+      <section class="noscript-summary">
+        <p class="load-error">This guide needs JavaScript turned on to browse interactive maps and listings.</p>
+        <p>The Muslim Student Guide by MUSA (PolyU Muslim Association) covers essentials for Muslim students at The Hong Kong Polytechnic University:</p>
+        <ul>
+          <li><strong>Prayer Facilities</strong> — Campus prayer rooms (Z302a, PQ502a), Hung Hom &amp; Homantin Hall prayer rooms, nearby masjid (Discover Islam Hong Kong), and prayer time apps.</li>
+          <li><strong>Muslim-Friendly Washrooms</strong> — Bidet-equipped washrooms across Core C and Core E by floor.</li>
+          <li><strong>Halal Food &amp; Groceries</strong> — Halal dining on campus and in student halls, nearby supermarkets (ParknShop, Taste, Wellcome, DS Groceries), grocery delivery, and the IUHK Hong Kong Halal Food List.</li>
+        </ul>
+      </section>
+    </noscript>
   </main>
 </body>
 </html>
