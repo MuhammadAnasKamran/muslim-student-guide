@@ -9,6 +9,9 @@ test-results/
 playwright-report/
 link-report.md
 .DS_Store
+.wrangler/
+.dev.vars
+.claude/
 
 # Raw photos dropped in by the committee. Publish them only through
 # scripts/add-photo.mjs into src/photos/, once permission is confirmed.

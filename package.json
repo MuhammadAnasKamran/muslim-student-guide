@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/parse.mjs",
+    "build:site": "npm run check && npm run build && node scripts/assemble.mjs _site",
     "check": "node scripts/validate.mjs",
     "dev": "npm run build && node scripts/dev.mjs",
     "test": "npm run build && playwright test",

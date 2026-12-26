@@ -18,7 +18,12 @@ const TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 export function startServer(port = Number(process.env.PORT ?? 8080)) {
@@ -26,6 +31,7 @@ export function startServer(port = Number(process.env.PORT ?? 8080)) {
     let file;
     try {
       const { pathname } = new URL(request.url, 'http://localhost');
+      if (pathname === '/_headers') throw new Error('config file');
       if (pathname === '/content.json') {
         file = path.join(ROOT, 'content.json');
       } else {
