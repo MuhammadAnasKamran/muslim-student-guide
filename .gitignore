@@ -12,6 +12,7 @@ link-report.md
 .wrangler/
 .dev.vars
 .claude/
+The-Muslim-Guide-to-PolyU.pdf
 
 # Raw photos dropped in by the committee. Publish them only through
 # scripts/add-photo.mjs into src/photos/, once permission is confirmed.
