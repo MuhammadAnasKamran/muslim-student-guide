@@ -2534,6 +2534,7 @@ function showScreen(screenId, first) {
   const old = !first && leaving ? view.screens.get(leaving) : null;
   const oldNode = !first ? (old?.node ?? view.home.node) : null;
   const isGoingBack = !first && Boolean(leaving) && (screenId === null || parentScreen(leaving) === screenId);
+  const oldScrollY = isGoingBack ? window.scrollY : 0;
   let scroll = 0;
   if (!first) {
     if (screenId && parentScreen(screenId) === leaving) {
@@ -2560,6 +2561,7 @@ function showScreen(screenId, first) {
     nextNode._backAnim = null;
   }
   nextNode.classList.remove('back-leaving-overlay');
+  nextNode.style.removeProperty('top');
 
   const w3dShell = next?.node?.querySelector('.w3d-shell');
   const isPrayerEnter = !isGoingBack && screenId === 'prayer-facilities' && next?.node && !first && !reducedMotion.matches;
@@ -2584,32 +2586,34 @@ function showScreen(screenId, first) {
 
   nextNode.hidden = false;
 
-  // Directional Depth Return when navigating Back: current page peels away to the right
-  // while the parent screen glides smoothly forward from slightly behind on the left.
+  // Silky Directional Fade-Return when navigating Back: outgoing page stays at its exact
+  // scroll offset and gently fades/drifts right while the parent screen smoothly fades in from left.
   if (isGoingBack && oldNode && oldNode !== nextNode && !reducedMotion.matches) {
     if (oldNode._backAnim) oldNode._backAnim.cancel();
+    oldNode.style.top = `calc(var(--appbar-height) - ${oldScrollY}px)`;
     oldNode.classList.add('back-leaving-overlay');
     const leaveAnim = oldNode.animate(
       [
-        { opacity: 1, transform: 'translateX(0) scale(1)' },
-        { opacity: 0, transform: 'translateX(28%) scale(0.96)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        { opacity: 0, transform: 'translate3d(18%, 0, 0)' },
       ],
-      { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+      { duration: 380, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' },
     );
     oldNode._backAnim = leaveAnim;
     leaveAnim.onfinish = () => {
       oldNode.hidden = true;
       oldNode.classList.remove('back-leaving-overlay');
+      oldNode.style.removeProperty('top');
       leaveAnim.cancel();
       if (oldNode._backAnim === leaveAnim) oldNode._backAnim = null;
     };
 
     const enterAnim = nextNode.animate(
       [
-        { opacity: 0.2, transform: 'translateX(-12%) scale(0.97)' },
-        { opacity: 1, transform: 'translateX(0) scale(1)' },
+        { opacity: 0, transform: 'translate3d(-6%, 0, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      { duration: 460, delay: 60, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
     );
     nextNode._backAnim = enterAnim;
     enterAnim.onfinish = () => {
