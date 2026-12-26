@@ -2584,16 +2584,17 @@ function showScreen(screenId, first) {
 
   nextNode.hidden = false;
 
-  // Sample 2: Soft Depth Zoom-Out when navigating Back
+  // Directional Depth Return when navigating Back: current page peels away to the right
+  // while the parent screen glides smoothly forward from slightly behind on the left.
   if (isGoingBack && oldNode && oldNode !== nextNode && !reducedMotion.matches) {
     if (oldNode._backAnim) oldNode._backAnim.cancel();
     oldNode.classList.add('back-leaving-overlay');
     const leaveAnim = oldNode.animate(
       [
-        { opacity: 1, transform: 'scale(1)' },
-        { opacity: 0, transform: 'scale(0.94)' },
+        { opacity: 1, transform: 'translateX(0) scale(1)' },
+        { opacity: 0, transform: 'translateX(28%) scale(0.96)' },
       ],
-      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+      { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
     );
     oldNode._backAnim = leaveAnim;
     leaveAnim.onfinish = () => {
@@ -2605,10 +2606,10 @@ function showScreen(screenId, first) {
 
     const enterAnim = nextNode.animate(
       [
-        { opacity: 0, transform: 'scale(1.035)' },
-        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0.2, transform: 'translateX(-12%) scale(0.97)' },
+        { opacity: 1, transform: 'translateX(0) scale(1)' },
       ],
-      { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     );
     nextNode._backAnim = enterAnim;
     enterAnim.onfinish = () => {
