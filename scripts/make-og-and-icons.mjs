@@ -136,7 +136,7 @@ const ogHtml = `<!doctype html>
       <span class="eyebrow">MUSA · PolyU Muslim Association</span>
     </div>
     <h1>Muslim Student Guide</h1>
-    <p class="sub">Your campus companion</p>
+    <p class="sub">Your campus companion at PolyU</p>
     <div class="cta-pill">Explore the guide ${ARROW_SVG}</div>
   </div>
 </body>

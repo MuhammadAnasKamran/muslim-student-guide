@@ -40,16 +40,18 @@ export function assemble(outDir) {
     writeFileSync(full, text);
   }
 
-  // Substitute SITE_URL, REPORT_FORM_URL, and build-time dates in metadata/footer files.
+  // Substitute SITE_URL, REPORT_FORM_URL, og-image hash, and build-time dates in metadata/footer files.
   const siteUrl = SITE_URL.replace(/\/+$/, '');
   const today = new Date().toISOString().slice(0, 10);
+  const ogHash = createHash('sha256').update(readFileSync(path.join(outDir, 'og-image.jpg'))).digest('hex').slice(0, 8);
   for (const file of ['index.html', 'robots.txt', 'sitemap.xml']) {
     const full = path.join(outDir, file);
     const text = readFileSync(full, 'utf8')
       .replaceAll('{{SITE_URL}}', siteUrl)
       .replaceAll('{{LASTMOD}}', today)
       .replaceAll('{{BUILD_DATE}}', today)
-      .replaceAll('{{REPORT_FORM_URL}}', REPORT_FORM_URL);
+      .replaceAll('{{REPORT_FORM_URL}}', REPORT_FORM_URL)
+      .replaceAll('/og-image.jpg"', `/og-image.jpg?v=${ogHash}"`);
     writeFileSync(full, text);
   }
   return version;

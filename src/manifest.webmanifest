@@ -4,7 +4,7 @@
   "description": "Campus guide for Muslim students at PolyU, Hong Kong: halal food, prayer rooms, masjids, washrooms, and supermarkets by MUSA.",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#12695A",
+  "theme_color": "#FFFFFF",
   "background_color": "#FFFFFF",
   "icons": [
     {

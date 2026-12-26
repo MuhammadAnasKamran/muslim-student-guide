@@ -57,6 +57,7 @@ const title = document.getElementById('screen-title');
 const backButton = document.getElementById('back');
 const splash = document.getElementById('splash');
 const splashStart = document.getElementById('splash-start');
+const siteFooter = document.getElementById('site-footer');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function initSplashParticles() {
@@ -349,7 +350,7 @@ function initSplash() {
   document.body.classList.add('splash-active');
   stopParticles = initSplashParticles();
   document.addEventListener('keydown', onSplashKeydown);
-  splashStart?.focus({ preventScroll: true });
+  splash.focus({ preventScroll: true });
   splashStart?.addEventListener('click', () => dismiss(false, true));
   window.addEventListener('hashchange', () => {
     if (location.hash && location.hash !== '#' && location.hash !== '#/') dismiss(true, false);
@@ -2637,6 +2638,7 @@ function showScreen(screenId, first) {
   }
 
   const next = screenId ? view.screens.get(screenId) : null;
+  if (siteFooter) siteFooter.hidden = Boolean(screenId);
   next?.load?.();
   const nextNode = next?.node ?? view.home.node;
   if (nextNode._backAnims) {

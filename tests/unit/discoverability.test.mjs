@@ -24,7 +24,7 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
       '<meta property="og:title" content="',
       '<meta property="og:description" content="',
       `<meta property="og:url" content="${siteUrl}/">`,
-      `<meta property="og:image" content="${siteUrl}/og-image.jpg">`,
+      `<meta property="og:image" content="${siteUrl}/og-image.jpg`,
       '<meta property="og:image:width" content="1200">',
       '<meta property="og:image:height" content="630">',
       '<meta property="og:image:alt" content="',
@@ -47,11 +47,10 @@ test('assembled _site has complete link preview metadata, icons, manifest, robot
     assert.match(noscript, /Washrooms/);
     assert.match(noscript, /Halal Food/);
 
-    // Footer disclaimer, build date, and report-outdated-info link
+    // Footer build date and report-outdated-info link
     assert.doesNotMatch(html, /\{\{BUILD_DATE\}\}/, 'BUILD_DATE placeholder must be substituted');
     assert.doesNotMatch(html, /\{\{REPORT_FORM_URL\}\}/, 'REPORT_FORM_URL placeholder must be substituted');
     assert.match(html, /Last updated: <time id="build-date">\d{4}-\d{2}-\d{2}<\/time>/);
-    assert.ok(html.includes('Halal status and opening hours may change. Please confirm with the venue directly.'));
     assert.ok(html.includes(`href="${REPORT_FORM_URL}"`));
     assert.ok(html.includes('Report outdated info'));
 

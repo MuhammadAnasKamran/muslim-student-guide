@@ -66,10 +66,10 @@ test('splash dialog manages focus, traps Tab, closes on Escape, and focuses main
   const startBtn = page.locator('#splash-start');
   await expect(splash).toBeVisible();
 
-  // Focus starts inside splash
-  await expect(startBtn).toBeFocused();
+  // Focus starts inside splash container (no focus ring on button for touch users)
+  await expect(splash).toBeFocused();
 
-  // Tab stays trapped inside splash
+  // Tab moves to and stays trapped on the CTA button inside splash
   await page.keyboard.press('Tab');
   await expect(startBtn).toBeFocused();
   await page.keyboard.press('Shift+Tab');

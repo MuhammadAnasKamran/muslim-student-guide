@@ -196,6 +196,10 @@ main.wrap {
   display: none;
 }
 
+.splash:focus {
+  outline: none;
+}
+
 /* Option 3: Horizon Dawn — eclipse arc blooms upward while title & CTA glide down to part the horizon. */
 .splash.is-leaving {
   background: transparent;
@@ -2155,13 +2159,13 @@ main {
 }
 
 .prayer-ticket-cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   gap: 0.3rem;
   margin-left: auto;
-  min-height: 44px;
   max-width: 100%;
   padding: 0.38rem clamp(0.65rem, 2.5vw, 0.9rem);
   border-radius: 999px;
@@ -2174,6 +2178,12 @@ main {
   text-align: center;
   text-decoration: none;
   transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.prayer-ticket-cta::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
 }
 
 @media (max-width: 440px) {
@@ -3219,7 +3229,7 @@ main {
   }
 }
 
-.row:not(.row-flat) .row-head:active,
+.row:not(.row-flat):not(.row-campus-food) .row-head:active,
 .legend > summary:active {
   background: var(--accent-soft);
 }
@@ -3629,8 +3639,10 @@ main {
   content: none;
 }
 
-.row-campus-food[open] > .campus-food-head {
+.row-campus-food[open] > .campus-food-head,
+.row-campus-food > .campus-food-head:active {
   border-radius: 0;
+  background: transparent;
 }
 
 .campus-food-thumb {
@@ -3808,10 +3820,16 @@ main {
 }
 
 .delivery-wa-btn {
+  position: relative;
   text-decoration: none;
-  min-height: 44px;
   gap: 0.38rem;
   padding: 0 0.82rem;
+}
+
+.delivery-wa-btn::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
 }
 
 .delivery-wa-icon {
@@ -4091,6 +4109,7 @@ main {
 .tips-card-photo {
   display: block;
   width: 100%;
+  height: auto;
   border-radius: 0;
   box-shadow: none;
   mix-blend-mode: multiply;
@@ -4103,9 +4122,9 @@ main {
 }
 
 .tips-card-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
   gap: 0.32rem;
   color: #0D7A5F;
   font-size: 0.86rem;

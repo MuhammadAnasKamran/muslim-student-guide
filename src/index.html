@@ -18,7 +18,7 @@
   <meta property="og:image" content="{{SITE_URL}}/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Muslim Student Guide — MUSA · PolyU Muslim Association, Your campus companion">
+  <meta property="og:image:alt" content="Muslim Student Guide — MUSA · PolyU Muslim Association, Your campus companion at PolyU">
   <meta property="og:site_name" content="Muslim Student Guide">
   <meta property="og:locale" content="en_HK">
   <meta name="twitter:card" content="summary_large_image">
@@ -35,7 +35,7 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title" tabindex="-1">
     <div class="splash-arc-wrap" aria-hidden="true">
       <img class="splash-arc" src="menu-art/splash-arc.webp" alt="" width="900" height="720" decoding="async" fetchpriority="high">
     </div>
@@ -73,9 +73,8 @@
     </noscript>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="site-footer">
     <div class="wrap site-footer-inner">
-      <p class="site-footer-disclaimer">Halal status and opening hours may change. Please confirm with the venue directly.</p>
       <p class="site-footer-meta">
         <span>Last updated: <time id="build-date">{{BUILD_DATE}}</time></span>
         <span aria-hidden="true">·</span>
