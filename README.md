@@ -86,13 +86,40 @@ npm run build:site
 ## 4. How Deploys Happen
 
 1. **Pull requests & pushes to `main`** automatically run GitHub Actions (`.github/workflows/ci.yml`), which checks `content.md`, runs unit tests, runs Playwright smoke + accessibility tests, and builds `_site/`.
-2. **Cloudflare Workers with Static Assets**: configured via `wrangler.jsonc` (`assets.directory: "./_site"`, `not_found_handling: "404-page"`) with security and caching headers in `src/_headers`. Connect this repo in the Cloudflare dashboard (build command: `npm run build:site`, deploy command: `npx wrangler deploy`) so every push to `main` deploys automatically.
-3. **GitHub Pages** (`.github/workflows/deploy.yml`): remains in place as a fallback until you switch over fully to Cloudflare.
-4. **Weekly link check** (`.github/workflows/links.yml`): runs every Monday at 09:00 HKT and opens/updates a GitHub Issue if any link in `content.md` stops returning HTTP 200.
+2. **Cloudflare Workers with Static Assets**: configured via `wrangler.jsonc` (`assets.directory: "./_site"`, `not_found_handling: "404-page"`) with security and caching headers in `src/_headers`. Connected to GitHub so every push to `main` builds (`npm ci && npm run build:site`) and deploys (`npx wrangler deploy`) automatically to `https://muslim-student-guide.cloud-hk.workers.dev/`.
+3. **Weekly link check** (`.github/workflows/links.yml`): runs every Monday at 09:00 HKT and opens/updates a GitHub Issue if any link in `content.md` stops returning HTTP 200.
+
+### How to Roll Back a Bad Deploy
+
+If a live update ever breaks something, you can revert to any previous version in seconds:
+
+1. Open the [Cloudflare Dashboard](https://dash.cloudflare.com) → **Compute (Workers)** → **Workers & Pages** → **`muslim-student-guide`**.
+2. Click the **Deployments** tab.
+3. Find the last working deployment, click **`⋮`** (three dots) on the right, and select **Rollback** → confirm.
+
+*(If a future committee ever attaches a custom domain to Cloudflare, keep **Rocket Loader**, **Email Address Obfuscation**, and **Auto Minify** **OFF** — they inject scripts blocked by our strict CSP. If you enable Bot Fight Mode, test WhatsApp and Google link previews afterwards.)*
 
 ---
 
-## 5. Accounts & Handover Checklist
+## 5. Maintenance Checklist
+
+- **Weekly**
+  - Check the automated **"Broken links in the guide"** GitHub Issue (opened/updated every Monday by `.github/workflows/links.yml`).
+  - Read any new submissions in the **"Report outdated info"** Google Form.
+- **Monthly**
+  - Review and merge Dependabot PRs once GitHub Actions CI passes.
+  - Glance at **Cloudflare Web Analytics** to see which sections students use most.
+- **Each semester**
+  - Re-verify halal certification status, opening hours, campus/hall prayer room access, and photos with venues and MUSA committee members.
+  - Update `content.md` (and its `updated:` date in `META`) and run `npm run check`.
+- **Yearly**
+  - Re-run **PageSpeed Insights** (mobile & desktop) and **securityheaders.com** (target **A+**).
+  - If using a custom domain, verify auto-renew is ON and note the renewal date below.
+  - Hand over GitHub, Cloudflare, Google Search Console, and Google Form access to the incoming MUSA committee (and remove graduated members).
+
+---
+
+## 6. Accounts & Handover Checklist
 
 Update this table whenever the MUSA committee hands over to the next board:
 
