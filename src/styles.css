@@ -64,6 +64,7 @@
 }
 
 html {
+  height: 100%;
   /* No rubber-band bounce at the top or bottom: on phones the bounce drags the
      fixed background photo along with the page. */
   overscroll-behavior: none;
@@ -78,7 +79,7 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: 100%;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-display);
