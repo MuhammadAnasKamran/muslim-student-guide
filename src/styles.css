@@ -446,7 +446,7 @@ body.splash-unveiling .view-home .search-dock {
 }
 
 main {
-  padding-block: 1rem 2.5rem;
+  padding-block: 0.75rem 0.75rem;
 }
 
 .view {
@@ -457,7 +457,7 @@ main {
 /* ——— Home ——— */
 
 .view-home {
-  padding-bottom: 1.5rem;
+  padding-bottom: 0;
 }
 
 .search {
@@ -597,9 +597,9 @@ main {
 
 .menu {
   display: grid;
-  gap: 2.25rem;
-  padding-top: 1.25rem;
-  padding-bottom: 0.75rem;
+  gap: 1.65rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0;
 }
 
 .menu-link {
@@ -4285,12 +4285,12 @@ main {
 
 /* Site footer: build date and report-outdated-info link (home screen only) */
 .site-footer {
-  margin-top: 1.5rem;
-  padding: 1rem 0 1.5rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 0 1rem;
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: clamp(0.75rem, 3.3vw, 0.875rem);
+  line-height: 1.4;
 }
 
 .site-footer-inner {
@@ -4305,7 +4305,7 @@ main {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem 0.5rem;
+  gap: 0.25rem 0.4rem;
 }
 
 .footer-report-link {
