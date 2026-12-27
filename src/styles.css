@@ -110,10 +110,6 @@ input {
   padding-inline: var(--gutter);
 }
 
-main.wrap {
-  min-height: calc(100dvh - var(--appbar-height));
-}
-
 /* Every stack is one column that may shrink, and long words may break, so a phone with
    large text set still never scrolls sideways. */
 .view,
@@ -4287,10 +4283,10 @@ main {
   }
 }
 
-/* Site footer: disclaimer, build date, and report-outdated-info link */
+/* Site footer: build date and report-outdated-info link (home screen only) */
 .site-footer {
-  margin-top: 2.5rem;
-  padding: 1.5rem 0 2.25rem;
+  margin-top: 1.5rem;
+  padding: 1rem 0 1.5rem;
   border-top: 1px solid var(--line);
   color: var(--ink);
   font-size: 0.875rem;
@@ -4300,32 +4296,33 @@ main {
 .site-footer-inner {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   text-align: center;
 }
 
-.site-footer-disclaimer,
 .site-footer-meta {
   margin: 0;
-}
-
-.site-footer-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem 0.6rem;
+  gap: 0.25rem 0.5rem;
 }
 
 .footer-report-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 0.25rem;
+  padding: 0.25rem 0.125rem;
   color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.footer-report-link::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
 }
 
 .footer-report-link:hover {

@@ -61,7 +61,7 @@ It will tell you about unknown keys, bad status values, and dead links.
 - prayers: Dhuhr · Asr · Maghrib · Isha
 - jummah: yes
 - photo: photo-z302a.jpg
-- link: https://mosque-prayer-display-screen-cyan.vercel.app
+- link: https://polyu-block-z-musalah.web.app/
 - link-label: Live prayer times
 
 ### PQ502a

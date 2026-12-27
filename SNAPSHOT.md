@@ -1,6 +1,6 @@
 # Muslim Student Guide — snapshot
 
-Everything the guide showed on 2026-12-18, at commit `dcbf80f`. Generated from `content.md` by `npm run snapshot`: edit the guide there, not here.
+Everything the guide showed on 2026-12-27, at commit `5c6953b`. Generated from `content.md` by `npm run snapshot`: edit the guide there, not here.
 
 MUSA — PolyU Muslim Association · version 1.0
 
@@ -26,7 +26,7 @@ Layout: Men's & women's areas
 
 ![Z302a](src/photos/photo-z302a.jpg)
 
-[Live prayer times](https://mosque-prayer-display-screen-cyan.vercel.app)
+[Live prayer times](https://polyu-block-z-musalah.web.app/)
 
 #### PQ502a
 
